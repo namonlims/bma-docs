@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Claude รู้อะไรจากไหน · Rules · Agents · Skills · Hooks · Memory · Kae-brain (ผู้ใช้ 1 ธ.ค. 69 เลือก ก = การ์ดที่ 2 ในเมนู Agent Flow)
+     เจ้าของเปิดได้คนเดียว (data-owner ใน index.html) · ธีม Namon Playground เหมือน agent-flow.html
+     ข้อมูลจริงจาก agent-knowledge.json ← node scripts/agent-knowledge-snapshot.mjs (ชื่อ · หัวข้อ · จำนวน เท่านั้น ไม่มีเนื้อหา memory) -->
+<title>Claude รู้อะไรจากไหน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="namon-tokens.css">
+<link rel="stylesheet" href="namon-components.css">
+<style>
+/* Layout: หัว → 6 ที่เก็บ (การ์ด) → คำสั่ง 1 ครั้งผ่านอะไรบ้าง (ขั้น) → เรื่องใหม่เก็บที่ไหน (ตาราง) → ของจริง (แท็บ + ค้นหา) · คอลัมน์เดียวกว้างสุด 1080 */
+:root{
+  --surface:var(--nd-surface-card,#FFFFFF); --line:var(--nd-border-info,#DCE2FF); --quiet:var(--nd-border-quiet,#F4F5F5);
+  --fg:var(--nd-text-default,#363B3F); --muted:var(--nd-text-secondary,#636B72); --faint:var(--nd-text-tertiary,#6A727A);
+  --brand:var(--nd-text-brand,#3F5BFA);
+  --f-body:var(--nd-type-family-body,'Sarabun',system-ui,sans-serif); --f-head:var(--nd-type-family-heading,'Poppins','Sarabun',system-ui,sans-serif);
+  --f-mono:ui-monospace,Menlo,monospace; --r:var(--nd-radius-300,10px);
+  /* สีประจำแต่ละที่เก็บ (ใช้ทั้งการ์ด · ขั้น · แท็บ) */
+  --c-rules:var(--nd-text-brand,#3F5BFA);   --s-rules:var(--nd-surface-brand-quiet,#EEF1FF);
+  --c-agents:var(--nd-text-accent,#BE2F6B); --s-agents:var(--nd-surface-accent,#FFF1F6);
+  --c-skills:var(--nd-text-success,#0F7A52);--s-skills:var(--nd-surface-success,#EEFAF4);
+  --c-hooks:var(--nd-text-warning,#C2410C); --s-hooks:var(--nd-surface-warning,#FFF9F0);
+  --c-memory:var(--nd-text-info,#2563EB);   --s-memory:var(--nd-surface-info,#EFF6FF);
+  --c-kae:var(--nd-text-secondary,#636B72); --s-kae:var(--nd-surface-neutral,#F4F5F5);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,body.nd-root{margin:0;background:var(--surface);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.3}
+h1{font-family:var(--f-head);font-size:clamp(24px,4vw,30px);font-weight:800;color:var(--nd-navy-700,#203050)}
+h2{font-family:var(--f-head);font-size:20px;font-weight:600;color:var(--brand)}
+h3{font-size:16px;font-weight:600}
+p{margin:0}
+.sub{color:var(--muted);max-width:72ch}
+code,.mono{font-family:var(--f-mono);font-size:13px;overflow-wrap:anywhere}
+section{display:flex;flex-direction:column;gap:16px}
+.hero{display:flex;gap:16px;align-items:center}
+.hero>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+namon-agent{flex:0 0 auto}
+@media (max-width:767px){.hero namon-agent{width:72px!important;height:72px!important}}
+.st{font-size:12px;color:var(--faint)}
+.rule{height:4px;border-radius:9999px;background:linear-gradient(90deg,#5B9DF0 0%,#34C38F 50%,#F06FA3 100%)}
+
+/* ① 6 ที่เก็บ */
+.stores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:1023px){.stores{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:599px){.stores{grid-template-columns:minmax(0,1fr)}}
+.store{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:var(--nd-shadow-card,0 1px 4px rgb(63 91 250 / 0.10), 0 1px 8px rgb(63 91 250 / 0.14))}
+.store .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.store h3{color:var(--c)}
+.store .n{font-family:var(--f-head);font-weight:600;font-size:20px;color:var(--c);white-space:nowrap}
+.store .n small{font-family:var(--f-body);font-size:12px;font-weight:400;color:var(--faint)}
+.store .what{font-size:14px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:13.5px;border-top:1px solid var(--quiet);padding-top:10px;margin:0}
+.kv dt{color:var(--faint)}
+.kv dd{margin:0;min-width:0}
+.eg{font-size:13px;color:var(--muted);background:var(--s);border-radius:6px;padding:6px 10px}
+.t-rules{--c:var(--c-rules);--s:var(--s-rules)} .t-agents{--c:var(--c-agents);--s:var(--s-agents)} .t-skills{--c:var(--c-skills);--s:var(--s-skills)}
+.t-hooks{--c:var(--c-hooks);--s:var(--s-hooks)} .t-memory{--c:var(--c-memory);--s:var(--s-memory)} .t-kae{--c:var(--c-kae);--s:var(--s-kae)}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--s);color:var(--c);white-space:nowrap}
+
+/* ② ขั้น */
+.flow{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;position:relative;padding-bottom:16px}
+.step:not(:last-child)::before{content:'';position:absolute;left:15px;top:32px;bottom:0;width:2px;background:var(--line)}
+.step .no{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--f-head);font-weight:600;font-size:14px;
+  background:var(--nd-surface-brand-quiet,#EEF1FF);color:var(--brand)}
+.step .body{display:flex;flex-direction:column;gap:6px;padding-top:4px;min-width:0}
+.step .who{font-weight:600}
+.step .tags{display:flex;flex-wrap:wrap;gap:6px}
+.step ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.step.you .no{background:var(--nd-surface-warning,#FFF9F0);color:var(--c-hooks)}
+
+/* ③ ตาราง */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--quiet);vertical-align:top}
+th{color:var(--faint);font-weight:500;font-size:12.5px}
+tr:last-child td{border-bottom:0}
+/* มือถือ: ตารางเก็บที่ไหน → การ์ดซ้อน (label/value) แทนเลื่อนแนวนอน */
+@media (max-width:599px){.tbl.stack table{min-width:0}.tbl.stack thead{display:none}.tbl.stack tr{display:block;padding:10px 12px;border-bottom:1px solid var(--quiet)}.tbl.stack tr:last-child{border-bottom:0}.tbl.stack td{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px;padding:2px 0;border:0}.tbl.stack td::before{content:attr(data-label);color:var(--faint);font-size:12.5px}}
+
+/* ④ ของจริง */
+.browse{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.bar .nd-field{flex:1 1 260px}
+.bar .nd-input{font-size:16px}
+.cnt{font-size:12.5px;color:var(--faint)}
+.grp{display:flex;flex-direction:column;gap:8px}
+.grp>h3{font-size:14px;color:var(--faint);font-weight:500}
+.item{border:1px solid var(--quiet);border-left:3px solid var(--c);border-radius:8px;background:var(--surface)}
+.item>summary{list-style:none;cursor:pointer;min-height:44px;padding:8px 12px;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.item>summary::-webkit-details-marker{display:none}
+.item>summary::after{content:'›';margin-left:auto;color:var(--faint);transition:transform .15s}
+.item[open]>summary::after{transform:rotate(90deg)}
+.item .nm{font-family:var(--f-mono);font-size:13.5px;color:var(--c);font-weight:500}
+.item .ds{font-size:13.5px;color:var(--muted);flex:1 1 240px;min-width:0}
+.item .in{padding:0 12px 12px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.item .in ul{margin:0;padding-left:18px;color:var(--muted)}
+.row{border:1px solid var(--quiet);border-left:3px solid var(--c);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.row .nm{font-family:var(--f-mono);font-size:13.5px;color:var(--c);font-weight:500}
+.row .ds{font-size:13.5px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:767px){.cols{grid-template-columns:minmax(0,1fr)}}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bars .b{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:13.5px}
+.bars .b i{display:block;height:8px;border-radius:999px;background:var(--c-memory)}
+.bars .b span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--faint)}
+@media (max-width:599px){.bars .b{grid-template-columns:minmax(0,1fr) 40px}.bars .b .track{grid-column:1/-1;order:3}}
+.empty{color:var(--muted);font-size:14px}
+.note{font-size:13px;color:var(--muted)}
+.item>summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+</style>
+<script type="module" src="namon/namon-agent.js"></script>
+</head>
+<body class="nd-root">
+<div class="wrap">
+  <header class="hero">
+    <namon-agent agent="namon" pose="idle" size="104" label="Namon"></namon-agent>
+    <div>
+      <h1>Claude รู้อะไรจากไหน</h1>
+      <p class="sub">กติกา · ความจำ · วิธีทำงาน ของ Claude ในโปรเจกต์ PHCIS เก็บอยู่ 6 ที่ แต่ละที่ทำหน้าที่ต่างกัน และถูกโหลดในจังหวะต่างกัน</p>
+      <p class="st" id="ak-status">กำลังโหลด…</p>
+    </div>
+  </header>
+  <div class="rule" aria-hidden="true"></div>
+
+  <section aria-labelledby="h-stores">
+    <h2 id="h-stores">6 ที่เก็บ</h2>
+    <p class="sub">ไม่ใช่ agent ทั้งหมด · agent เป็นแค่ 1 ใน 6 — ส่วนใหญ่ของ "สิ่งที่ Claude รู้" คือ Rules</p>
+    <div class="stores" id="stores"></div>
+  </section>
+
+  <section aria-labelledby="h-flow">
+    <h2 id="h-flow">คำสั่ง 1 ครั้ง ผ่านอะไรบ้าง</h2>
+    <p class="sub">ตั้งแต่เปิดเทอร์มินัลจนจบงาน · สีป้าย = ที่เก็บที่ทำงานในขั้นนั้น</p>
+    <div class="flow" id="flow"></div>
+  </section>
+
+  <section aria-labelledby="h-where">
+    <h2 id="h-where">เรื่องใหม่ควรเก็บที่ไหน</h2>
+    <p class="sub">หลักคือ "1 กติกา = 1 ที่" · เรื่องใหม่แทนที่ของเดิม ไม่ต่อท้าย · ผิดซ้ำ 2 ครั้ง = เปลี่ยนเป็นตัวตรวจอัตโนมัติ</p>
+    <div class="tbl stack"><table>
+      <thead><tr><th>เรื่อง</th><th>ตัวอย่าง</th><th>เก็บที่</th><th>ใครเห็น</th></tr></thead>
+      <tbody id="where"></tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="h-browse">
+    <h2 id="h-browse">ดูของจริง</h2>
+    <p class="sub">รายการจริงจากไฟล์ · กดชื่อเพื่อดูหัวข้อในไฟล์</p>
+    <div class="browse">
+      <div class="nd-tabs" role="tablist" id="tabs" aria-label="ที่เก็บ"></div>
+      <div class="bar">
+        <label class="nd-field" for="ak-q"><span class="nd-field__label">ค้นหาในแท็บนี้</span>
+          <input class="nd-input" id="ak-q" type="search" placeholder="เช่น anc · responsive · token" autocomplete="off"></label>
+        <span class="cnt" id="ak-cnt" aria-live="polite"></span>
+      </div>
+      <div id="panel" role="tabpanel"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var TH_MONTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  var thDate = function (iso) { var d = new Date(iso); return d.getDate() + ' ' + TH_MONTH[d.getMonth()] + ' ' + String(d.getFullYear() + 543).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+  var tag = function (t, label) { return '<span class="tag t-' + t + '">' + esc(label) + '</span>'; };
+  var D = null;
+
+  /* ── ① 6 ที่เก็บ ── */
+  var STORES = function (d) {
+    var always = d.rules.filter(function (r) { return r.always; }).length;
+    return [
+      { t: 'rules', name: 'Rules', n: d.rules.length + 1, unit: 'ไฟล์', what: 'กติกาการทำงานทั้งหมด — UI · flow · ข้อมูล · วิธีตอบ · ความหมายของคำสั่งสั้น',
+        kv: [['เก็บที่', '<code>CLAUDE.md</code> + <code>.claude/rules/*.md</code> ใน bma.health'], ['ใครเห็น', 'ทุกเทอร์มินัล · worktree · claude.ai/code (อยู่ใน git)'],
+          ['โหลดเมื่อ', 'CLAUDE.md + ' + always + ' ไฟล์ = ทุกครั้ง · ที่เหลือ = เมื่อเปิดไฟล์ของ module นั้น'], ['สำเนา', '<code>AGENTS.md</code> (สร้างอัตโนมัติ) ให้ Glokbot · Cursor · Codex']],
+        eg: 'ใช้ token เท่านั้น · responsive 4 ขนาด · "push" = push branch ปัจจุบัน' },
+      { t: 'agents', name: 'Agents', n: d.agents.length, unit: 'ตัว', what: 'ผู้ช่วยเฉพาะทางที่ถูกส่งงานเป็นชิ้น ๆ แล้วส่งผลกลับ — ไม่ใช่กติกา',
+        kv: [['เก็บที่', '<code>.claude/agents/*.md</code> ใน bma.health'], ['ใครเห็น', 'ทุกเทอร์มินัลของโปรเจกต์นี้'], ['ทำงานเมื่อ', 'ถูกเรียก ("ใช้ phcis-lookup …") หรือเซสชันหลักส่งงานให้'], ['ลำดับ', 'ดูหน้า Agent Flow']],
+        eg: 'phcis-lookup หา TOR · phcis-wording ตรวจคำ · usability-tester' },
+      { t: 'skills', name: 'Skills', n: d.projSkills.length + d.userSkills.length, unit: 'ตัว', what: 'คู่มือวิธีทำงานเป็นขั้น ๆ สำหรับงานที่ทำซ้ำ — Claude เปิดอ่านเมื่องานตรงกัน',
+        kv: [['เก็บที่', 'โปรเจกต์ <code>.claude/skills/</code> (' + d.projSkills.length + ') · ส่วนตัว <code>~/.claude/skills/</code> (' + d.userSkills.length + ')'], ['ใครเห็น', 'โปรเจกต์ = ทุกเทอร์มินัล · ส่วนตัว = ทุกโปรเจกต์ในเครื่องนี้ (repo claude-skills)'], ['ทำงานเมื่อ', 'งานตรงคำอธิบายของ skill หรือคุณพิมพ์ /ชื่อ skill']],
+        eg: 'responsive-web ตรวจ 4 ขนาด · handoff เขียนสรุปลง Kae-brain' },
+      { t: 'hooks', name: 'Hooks', n: d.hooks.length, unit: 'ตัว', what: 'ตัวตรวจอัตโนมัติที่ระบบรันเอง Claude ลืมไม่ได้ — ใช้กับเรื่องที่ "ต้องเกิดทุกครั้ง"',
+        kv: [['เก็บที่', '<code>.claude/settings.json</code> + <code>.claude/hooks/</code> · ส่วนตัว <code>~/.claude/settings.json</code>'], ['ใครเห็น', 'ทุกเทอร์มินัล (ส่วนตัว = เครื่องนี้)'], ['ทำงานเมื่อ', 'เริ่มเซสชัน · ส่งคำสั่ง · หลังแก้ไฟล์ · ก่อนจบ']],
+        eg: 'token-lint หลังแก้ไฟล์ · agent:check ก่อนจบงาน' },
+      { t: 'memory', name: 'Memory', n: d.memory.files, unit: 'ไฟล์', what: 'สิ่งที่ Claude จำเรื่องเครื่องนี้และวิธีทำงานกับคุณ — ข้อควรระวัง · worktree ไหนทำอะไร',
+        kv: [['เก็บที่', '<code>~/.claude/projects/…/memory/</code> (Mac เครื่องนี้) · สำรองใน Kae-brain <code>claude-memory/</code>'], ['ใครเห็น', 'Claude บนเครื่องนี้ · cloud อ่านได้อย่างเดียว'], ['โหลดเมื่อ', 'สารบัญ MEMORY.md ทุกครั้ง · ไฟล์ย่อยเมื่อเกี่ยว']],
+        eg: 'พอร์ต 4317 มี 2 server · ห้าม pull --autostash ใน bma-docs' },
+      { t: 'kae', name: 'Kae-brain', n: d.handoffs, unit: 'handoff', what: 'คลังความรู้โปรเจกต์ + สรุปหลังจบงานทุกครั้งที่ push — ความจำระยะยาวที่คนอื่นอ่านได้',
+        kv: [['เก็บที่', 'repo <code>bma-health-second-brain</code> (<code>~/bma-health-second-brain</code>)'], ['ใครเห็น', 'คุณ · Glokbot · เซสชันใหม่ทุกเซสชัน'], ['เขียนเมื่อ', 'จบงานที่ push แล้ว (skill handoff)']],
+        eg: 'wiki/handoffs/2026-11-30-….md · มติ · brief รายโมดูล' },
+    ];
+  };
+  var renderStores = function () {
+    $('stores').innerHTML = STORES(D).map(function (s) {
+      return '<article class="store t-' + s.t + '"><div class="top"><h3>' + s.name + '</h3><span class="n">' + s.n + ' <small>' + s.unit + '</small></span></div>' +
+        '<p class="what">' + esc(s.what) + '</p><dl class="kv">' + s.kv.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>' +
+        '<p class="eg">ตัวอย่าง · ' + esc(s.eg) + '</p></article>';
+    }).join('');
+  };
+
+  /* ── ② คำสั่ง 1 ครั้ง ── */
+  var FLOW = [
+    { who: 'เปิดเทอร์มินัล / เริ่มเซสชัน', tags: [['hooks', 'Hook']], li: ['fetch origin แล้วบอกถ้า branch ตามหลัง main', 'เซสชัน cloud: โหลด memory + skill ส่วนตัวให้'] },
+    { who: 'โหลดกติกาพื้นฐาน', tags: [['rules', 'Rules'], ['memory', 'Memory']], li: ['CLAUDE.md + rules ที่โหลดเสมอ (working-agreement · working-with-user · design-handoff · staff-condition-flow · rules-index)', 'สารบัญ MEMORY.md'] },
+    { who: 'คุณพิมพ์คำสั่ง', you: true, tags: [['hooks', 'Hook']], li: ['บันทึกคำสั่งไว้ตรวจย้อนหลัง', 'แนบคำเตือน responsive ทุกครั้ง'] },
+    { who: 'เปิดไฟล์ของ module', tags: [['rules', 'Rules']], li: ['rule ที่ paths ตรงกับไฟล์โหลดเอง เช่น เปิด src/pages/treat/anc → clinic-record-anc', 'งาน module ที่ยังไม่เปิดไฟล์ → ดู rules-index แล้วอ่านเฉพาะหัวข้อ'] },
+    { who: 'ต้องใช้วิธีเฉพาะ', tags: [['skills', 'Skill'], ['agents', 'Agent']], li: ['skill: อ่านคู่มือขั้นตอน เช่น responsive-web · handoff', 'agent: ส่งงานเป็นชิ้น เช่น phcis-lookup หา TOR แล้วรับผลกลับ'] },
+    { who: 'แก้ไฟล์', tags: [['hooks', 'Hook']], li: ['token-lint · mock-lint · bash-src-guard ตรวจทันที → แก้ในรอบเดียวกัน'] },
+    { who: 'ก่อนจบงาน', tags: [['hooks', 'Hook']], li: ['agent:check บนไฟล์ที่เซสชันนี้แก้ (ชิ้น DS · flow docs · Kiosk/Mobile · assets)', 'ปิด headless Chrome ที่ค้าง'] },
+    { who: 'จำและส่งต่อ', tags: [['rules', 'Rules'], ['memory', 'Memory'], ['kae', 'Kae-brain']], li: ['คุณบอกกติกาใหม่ → แก้ rule (ทุกเทอร์มินัลเห็นทันที)', 'เรื่องเฉพาะเครื่องนี้ → memory', 'งานที่ push → handoff ใน Kae-brain → Glokbot อ่าน'] },
+  ];
+  var renderFlow = function () {
+    $('flow').innerHTML = FLOW.map(function (s, i) {
+      return '<div class="step' + (s.you ? ' you' : '') + '"><span class="no">' + (i + 1) + '</span><div class="body"><span class="who">' + esc(s.who) + '</span>' +
+        '<div class="tags">' + s.tags.map(function (t) { return tag(t[0], t[1]); }).join('') + '</div><ul>' + s.li.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul></div></div>';
+    }).join('');
+  };
+
+  /* ── ③ เรื่องใหม่เก็บที่ไหน ── */
+  var WHERE = [
+    ['กติกา UI / flow', '"ปุ่มยืนยันอยู่ขวาสุด" · "ส่งไปยัง = ย้ายคิว"', ['rules', '.claude/rules/<หมวด>.md'], 'ทุกเทอร์มินัล + cloud'],
+    ['ความหมายของคำสั่งสั้น', '"ตรวจต่อ" · "merge" · "ทำตามที่แนะนำ"', ['rules', 'working-with-user.md'], 'ทุกเทอร์มินัล + cloud'],
+    ['มติ / คำตอบ ก-ข', '"1ก 2ข" · มติคณะ 9', ['rules', 'docs/decision-log.md + rule ที่เกี่ยว'], 'ทุกคน + Glokbot'],
+    ['ข้อควรระวังเฉพาะเครื่องนี้', 'พอร์ต · headless · ไฟล์ลับในเครื่อง', ['memory', 'memory/'], 'Claude เครื่องนี้'],
+    ['งานที่ทำซ้ำหลายขั้น', 'ตรวจ 4 ขนาด · ส่ง Figma', ['skills', '.claude/skills/<ชื่อ>/SKILL.md'], 'ทุกเทอร์มินัล'],
+    ['งานเฉพาะทางที่สั่งเป็นชิ้น', 'หา TOR · ตรวจคำ · ประเมิน man-day', ['agents', '.claude/agents/<ชื่อ>.md'], 'ทุกเทอร์มินัล'],
+    ['สิ่งที่ต้องเกิดทุกครั้ง / ผิดซ้ำ 2 ครั้ง', 'ตรวจ token หลังแก้ · fallback ไม่ตรงค่า', ['hooks', '.claude/hooks/ + settings.json'], 'ทุกเทอร์มินัล (ลืมไม่ได้)'],
+    ['สรุปหลังจบงาน', 'ทำอะไรไป · ค้างอะไร · ทดสอบอะไร', ['kae', 'Kae-brain wiki/handoffs/'], 'คุณ · Glokbot · เซสชันหน้า'],
+  ];
+  var renderWhere = function () {
+    $('where').innerHTML = WHERE.map(function (r) {
+      return '<tr><td data-label="เรื่อง">' + esc(r[0]) + '</td><td data-label="ตัวอย่าง">' + esc(r[1]) + '</td><td data-label="เก็บที่"><span>' + tag(r[2][0], { rules: 'Rules', memory: 'Memory', skills: 'Skill', agents: 'Agent', hooks: 'Hook', kae: 'Kae-brain' }[r[2][0]]) + ' <code>' + esc(r[2][1]) + '</code></span></td><td data-label="ใครเห็น">' + esc(r[3]) + '</td></tr>';
+    }).join('');
+  };
+
+  /* ── ④ ของจริง ── */
+  var TABS = [{ id: 'rules', label: 'Rules' }, { id: 'agents', label: 'Agents' }, { id: 'skills', label: 'Skills' }, { id: 'hooks', label: 'Hooks' }, { id: 'memory', label: 'Memory' }];
+  var cur = 'rules', term = '';
+  var hit = function () { var s = [].slice.call(arguments).join(' ').toLowerCase(); return !term || s.indexOf(term) > -1; };
+  var ruleItem = function (r) {
+    return '<details class="item t-rules" name="ak-rule"><summary><span class="nm">' + esc(r.name) + '</span><span class="ds">' + esc(r.title) + '</span><span class="cnt">' + r.kb + ' KB</span></summary>' +
+      '<div class="in">' + (r.always ? '<p class="note">โหลดทุกครั้ง</p>' : '<p class="note">โหลดเมื่อเปิด ' + r.paths.map(function (p) { return '<code>' + esc(p) + '</code>'; }).join(' · ') + '</p>') +
+      (r.heads.length ? '<ul>' + r.heads.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' : '') + '</div></details>';
+  };
+  var render = function () {
+    var html = '', n = 0;
+    if (cur === 'rules') {
+      var md = { name: 'CLAUDE.md', title: 'กติกาหลักของโปรเจกต์ (token · responsive · tooltip · component)', always: true, paths: [], heads: D.claudeMd, kb: '' };
+      var a = [md].concat(D.rules.filter(function (r) { return r.always; })).filter(function (r) { return hit(r.name, r.title, r.heads.join(' ')); });
+      var b = D.rules.filter(function (r) { return !r.always && hit(r.name, r.title, r.paths.join(' '), r.heads.join(' ')); });
+      n = a.length + b.length;
+      if (a.length) html += '<div class="grp"><h3>โหลดทุกครั้ง · ' + a.length + '</h3>' + a.map(ruleItem).join('').replace(/<span class="cnt"> KB<\/span>/, '') + '</div>';
+      if (b.length) html += '<div class="grp"><h3>โหลดเมื่อเปิดไฟล์ของ module · ' + b.length + '</h3>' + b.map(ruleItem).join('') + '</div>';
+    } else if (cur === 'agents') {
+      var ag = D.agents.filter(function (x) { return hit(x.name, x.desc); }); n = ag.length;
+      html = '<div class="cols">' + ag.map(function (x) { return '<div class="row t-agents"><span class="nm">' + esc(x.name) + '</span><span class="ds">' + esc(x.desc) + '</span><span class="cnt">model ' + esc(x.model || '—') + ' · ' + esc(x.tools || 'ทุกเครื่องมือ') + '</span></div>'; }).join('') + '</div>' +
+        '<p class="note">ลำดับการส่งงานต่อกัน → การ์ด Agent Flow</p>';
+    } else if (cur === 'skills') {
+      var row = function (x) { return '<div class="row t-skills"><span class="nm">' + esc(x.name) + '</span><span class="ds">' + esc(x.desc || '—') + '</span></div>'; };
+      var p = D.projSkills.filter(function (x) { return hit(x.name, x.desc); }), u = D.userSkills.filter(function (x) { return hit(x.name, x.desc); }); n = p.length + u.length;
+      if (p.length) html += '<div class="grp"><h3>ของโปรเจกต์ · ' + p.length + '</h3><div class="cols">' + p.map(row).join('') + '</div></div>';
+      if (u.length) html += '<div class="grp"><h3>ส่วนตัว (ทุกโปรเจกต์ในเครื่องนี้) · ' + u.length + '</h3><div class="cols">' + u.map(row).join('') + '</div></div>';
+    } else if (cur === 'hooks') {
+      var order = ['SessionStart', 'UserPromptSubmit', 'PostToolUse', 'Stop'];
+      var hs = D.hooks.filter(function (h) { return hit(h.file, h.what, h.when, h.scope); }); n = hs.length;
+      order.forEach(function (ev) {
+        var g = hs.filter(function (h) { return h.event === ev; }); if (!g.length) return;
+        html += '<div class="grp"><h3>' + esc(g[0].when) + ' · ' + g.length + '</h3>' + g.map(function (h) {
+          return '<div class="row t-hooks"><span class="nm">' + esc(h.file) + ' <span class="cnt">· ' + esc(h.scope) + (h.matcher ? ' · ' + esc(h.matcher) : '') + '</span></span><span class="ds">' + esc(h.what || '—') + '</span></div>';
+        }).join('') + '</div>';
+      });
+    } else {
+      var gs = D.memory.groups.filter(function (g) { return hit(g.name); }); n = gs.length;
+      var max = Math.max.apply(null, D.memory.groups.map(function (g) { return g.n; }).concat(1));
+      html = '<p class="note">ทั้งหมด ' + D.memory.files + ' ไฟล์ · แสดงเฉพาะหมวดและจำนวน — เนื้อหาอยู่ในเครื่องเท่านั้น ไม่ขึ้นเว็บ</p><div class="bars">' + gs.map(function (g) {
+        return '<div class="b"><span>' + esc(g.name) + '</span><span class="track"><i style="width:' + Math.max(4, Math.round(g.n / max * 100)) + '%"></i></span><span>' + g.n + '</span></div>';
+      }).join('') + '</div>';
+    }
+    $('panel').innerHTML = html || '<p class="empty">ไม่พบ "' + esc(term) + '" ในแท็บนี้ ลองคำอื่น</p>';
+    $('ak-cnt').textContent = term ? 'พบ ' + n + ' รายการ' : '';
+  };
+  var renderTabs = function () {
+    $('tabs').innerHTML = TABS.map(function (t) { return '<button type="button" class="nd-tab" role="tab" id="tab-' + t.id + '" aria-selected="' + (t.id === cur) + '" tabindex="' + (t.id === cur ? 0 : -1) + '">' + t.label + '</button>'; }).join('');
+  };
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('.nd-tab'); if (!b) return; cur = b.id.slice(4); try { sessionStorage.setItem('ak-tab', cur); } catch (er) {} renderTabs(); render(); });
+  $('tabs').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var i = TABS.findIndex(function (t) { return t.id === cur; }); cur = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length].id;
+    renderTabs(); render(); $('tab-' + cur).focus();
+  });
+  $('ak-q').addEventListener('input', function () { term = this.value.trim().toLowerCase(); render(); });
+
+  try { var saved = sessionStorage.getItem('ak-tab'); if (TABS.some(function (t) { return t.id === saved; })) cur = saved; } catch (e) {}
+  renderFlow(); renderWhere();
+  fetch('agent-knowledge.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) {
+    D = d;
+    $('ak-status').innerHTML = 'ข้อมูล ณ ' + esc(thDate(d.generated)) + ' · bma.health <code>' + esc(d.commit.sha.slice(0, 7)) + '</code>';
+    renderStores(); renderTabs(); render();
+  }).catch(function () { $('ak-status').textContent = 'โหลดข้อมูลไม่ได้ ลองรีเฟรช'; });
+})();
+</script>
+<script src="docs-frame.js"></script>
+</body>
+</html>
