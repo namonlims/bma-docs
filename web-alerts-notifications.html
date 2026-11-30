@@ -48,6 +48,23 @@
   @media (max-width: 1279px) { td a { display: inline-flex; align-items: center; min-height: var(--nd-size-900, 44px); margin-top: calc(-1 * var(--nd-space-300, 12px)); } }
   .chip-warn { background: var(--nd-surface-warning, #FFF9F0); color: var(--nd-text-warning, #C2410C); }
   .chip-danger { background: var(--nd-surface-danger, #FEF2F2); color: var(--nd-text-danger, #C81E1E); }
+  /* สถานะข้อมูล + ปุ่ม "อัปเดตตอนนี้" เฉพาะเจ้าของ (ผู้ใช้ 30 พ.ย. 69 1ข) — ปุ่มขึ้นเมื่อเบราว์เซอร์มี token · ตั้งครั้งแรกเปิดหน้านี้ตรงพร้อม ?owner */
+  .sync { display: flex; flex-direction: column; gap: var(--nd-space-300, 12px); }
+  .sync__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--nd-space-300, 12px); }
+  .sync__head > div { min-width: 0; flex: 1 1 320px; }
+  .sync__facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--nd-space-100, 4px) var(--nd-space-400, 16px); margin: var(--nd-space-200, 8px) 0 0; font-size: var(--nd-type-size-sm, 14px); }
+  .sync__facts dt { color: var(--nd-text-tertiary, #6A727A); }
+  .sync__facts dd { margin: 0; color: var(--nd-text-default, #363B3F); font-weight: var(--nd-type-weight-medium, 500); }
+  .sync [hidden] { display: none !important; }
+  .sync__head > .sync__actions { display: flex; flex: none; flex-wrap: wrap; gap: var(--nd-space-200, 8px); }
+  @media (max-width: 559px) { .sync__facts { grid-template-columns: minmax(0, 1fr); gap: 0; } .sync__facts dd { margin-bottom: var(--nd-space-200, 8px); } .sync__head > .sync__actions { flex: 1 1 100%; } }
+  .sync__list { margin: 0; padding-left: var(--nd-space-500, 20px); font-size: var(--nd-type-size-xs, 12px); color: var(--nd-text-secondary, #636B72); max-height: 320px; overflow: auto; }
+  .sync__list li { margin-bottom: var(--nd-space-100, 4px); overflow-wrap: anywhere; }
+  .sync__list b { color: var(--nd-text-default, #363B3F); font-weight: var(--nd-type-weight-medium, 500); }
+  .sync form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--nd-space-300, 12px); }
+  .sync form .nd-field { flex: 1 1 280px; }
+  .sync ol { margin: 0; padding-left: var(--nd-space-500, 20px); font-size: var(--nd-type-size-xs, 12px); color: var(--nd-text-secondary, #636B72); }
+  @media (max-width: 559px) { .sync__actions, .sync__actions .nd-btn, .sync form .nd-btn { width: 100%; } }
   .count { font-size: var(--nd-type-size-xs, 12px); font-weight: var(--nd-type-weight-regular, 400); color: var(--nd-text-secondary, #636B72); }
 </style>
 </head>
@@ -59,6 +76,34 @@
     <p class="lede">รายการนี้ใช้ให้ BA ตรวจและยืนยัน (confirm) รายละเอียดของ Alert และ Notification ทุกข้อ ก่อนส่งมอบให้ dev รวบรวมจากโค้ดอัตโนมัติ <b>ยังไม่ได้ทดสอบใช้งานจริง</b> <span id="statusLede">สถานะตามข้อมูล: ทำงานจริง (real) / ระบบจำลอง (mock) / ยังไม่มี (missing)</span> ข้อที่สถานะ "ยังไม่มี" มาจากมติหรือ TOR ที่ตัดสินแล้วแต่ยังไม่มีในโค้ด ข้อความใน {…} คือค่าที่ระบบเติมตอนรัน</p>
     <div class="meta" id="meta"></div>
   </header>
+  <section class="sync nd-card" id="sync" aria-live="polite">
+    <div class="sync__head">
+      <div>
+        <h2 class="nd-title">สถานะข้อมูล</h2>
+        <dl class="sync__facts" id="sync-facts"></dl>
+      </div>
+      <div class="sync__actions">
+        <button class="nd-btn" id="sync-btn" type="button" hidden><span class="material-symbols-outlined">sync</span><span id="sync-btn-label">อัปเดตตอนนี้</span></button>
+        <button class="nd-btn" id="sync-logout" type="button" hidden>ตัดการเชื่อมต่อ</button>
+      </div>
+    </div>
+    <div class="nd-notice" id="sync-msg" hidden></div>
+    <details class="nd-details" id="sync-detail" hidden><summary id="sync-detail-sum"></summary><div id="sync-detail-body"></div></details>
+    <div id="sync-connect" hidden>
+      <hr class="nd-divider">
+      <h3 class="nd-group-title">เชื่อมต่อ GitHub (ทำครั้งเดียวต่อเบราว์เซอร์)</h3>
+      <ol>
+        <li>เปิด <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+        <li>Token name: <code>bma-docs-alerts-update</code> · Repository access: Only select repositories → <code>namonlims/bma-docs</code></li>
+        <li>Permissions → Repository → Actions: Read and write</li>
+        <li>กด Generate token แล้วคัดลอกมาวางด้านล่าง · token เก็บในเบราว์เซอร์นี้เท่านั้น</li>
+      </ol>
+      <form id="sync-form" autocomplete="off">
+        <label class="nd-field" for="sync-token"><span class="nd-field__label">Token</span><input class="nd-input" id="sync-token" type="password" placeholder="github_pat_…" required></label>
+        <button class="nd-btn nd-btn--fill" type="submit">เชื่อมต่อ</button>
+      </form>
+    </div>
+  </section>
   <section class="cards" id="cards"></section>
   <section class="filters nd-card">
     <label class="nd-field"><span class="nd-field__label">ประเภท</span><select class="nd-input" id="f-type"></select></label>
@@ -88,7 +133,7 @@
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var lab = function (k, v) { return (L[k] && L[k][v]) || v; };
   $('prod').textContent = '· ' + (D.product || '');
-  $('meta').innerHTML = '<span><b>อัปเดต</b> ' + esc(D.updated) + '</span><span><b>ที่มาโค้ด</b> ' + esc((D.source || '').slice(0, 12)) + '</span><span><b>ไฟล์ข้อมูล</b> ' + esc(window.AN_DATA_FILE) + '</span><span><b>ทั้งหมด</b> ' + D.items.length + ' ข้อ</span>';
+  $('meta').innerHTML = '<span><b>ที่มาโค้ด</b> ' + esc((D.source || '').slice(0, 12)) + '</span><span><b>ไฟล์ข้อมูล</b> ' + esc(window.AN_DATA_FILE) + '</span><span><b>ทั้งหมด</b> ' + D.items.length + ' ข้อ</span>';
   function counts(k) { var m = {}; D.items.forEach(function (i) { m[i[k]] = (m[i[k]] || 0) + 1; }); return m; }
   var cards = ''; ['type', 'status', 'ba'].forEach(function (k) { var m = counts(k); Object.keys(m).forEach(function (v) { cards += '<div class="nd-card"><b>' + m[v] + '</b><span>' + esc(lab(k, v)) + '</span></div>'; }); });
   $('cards').innerHTML = cards;
@@ -132,6 +177,97 @@
 })();
 </script>
 <script>(function(){var it=(window.ALERTS_NOTIFICATIONS||{}).items||[],c={real:0,mock:0,missing:0,removed:0};it.forEach(function(i){if(c[i.status]!=null)c[i.status]++;});var e=document.getElementById("statusLede");if(e)e.textContent="จากทั้งหมด "+it.length+" ข้อ: ทำงานจริง (real) "+c.real+" ข้อ, ระบบจำลอง (mock ไม่มี backend) "+c.mock+" ข้อ, ยังไม่มีในโค้ด (missing) "+c.missing+" ข้อ, ถอดออกจากโค้ดแล้ว "+c.removed+" ข้อ (คงรหัสไว้อ้างอิง)";})();</script>
+<script>
+/* สถานะข้อมูล · ปุ่ม "อัปเดตตอนนี้" = สั่ง workflow alerts-status ของ bma-docs ด้วย token ในเบราว์เซอร์เจ้าของ (ผู้ใช้ 30 พ.ย. 69 1ข)
+   workflow ตรวจโค้ด bma.health main เทียบ "ที่มาโค้ด" ของทะเบียน → web-alerts-status.json · ไม่แก้ทะเบียน */
+(function () {
+  var REPO = 'namonlims/bma-docs', WF = 'alerts-status.yml', STATUS = 'web-alerts-status.json', TOKEN_KEY = 'an-gh-token';
+  var API = 'https://api.github.com/repos/' + REPO;
+  var D = window.ALERTS_NOTIFICATIONS || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  var two = function (n) { return (n < 10 ? '0' : '') + n; };
+  var thDate = function (d) { return d.getDate() + ' ' + MON[d.getMonth()] + ' ' + (d.getFullYear() + 543); };
+  var fmtDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? thDate(new Date(+m[1], +m[2] - 1, +m[3])) : (s || '—'); };
+  var fmtTime = function (iso) { var d = new Date(iso); return isNaN(d) ? '—' : thDate(d) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ' น.'; };
+  var token = null; try { token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
+  var owner = /[?&]owner\b/.test(location.search);
+  var status = null, busy = false;
+
+  function msg(kind, html) { var m = $('sync-msg'); m.hidden = !html; m.className = 'nd-notice' + (kind ? ' nd-notice--' + kind : ''); m.innerHTML = html || ''; }
+  function list(title, items) {
+    if (!items.length) return '';
+    return '<h3 class="nd-group-title">' + esc(title) + '</h3><ul class="sync__list">' + items.map(function (i) { return '<li><b>' + esc(i.comp) + '</b> · ' + esc(i.text) + '<br>' + esc(i.file) + '</li>'; }).join('') + '</ul>';
+  }
+  function render() {
+    var stale = status && status.register && status.register.source && D.source && status.register.source !== D.source;
+    var facts = [['ข้อมูลทะเบียนอัปเดตล่าสุด', fmtDay(D.updated) + ' · โค้ด ' + esc((D.source || '').slice(0, 8))]];
+    if (status && !stale) {
+      var n = status.addedCount + status.removedCount;
+      facts.push(['ตรวจโค้ดล่าสุด', fmtTime(status.checkedAt) + ' · main ' + esc((status.main.sha || '').slice(0, 8))]);
+      facts.push(['โค้ดเปลี่ยนหลังข้อมูลนี้', n ? n + ' จุด (เพิ่ม/เปลี่ยน ' + status.addedCount + ' · หาย ' + status.removedCount + ')' : 'ไม่มี · ทะเบียนตรงกับโค้ดล่าสุด']);
+    } else facts.push(['ตรวจโค้ดล่าสุด', 'ยังไม่ได้ตรวจหลังข้อมูลรอบนี้']);
+    $('sync-facts').innerHTML = facts.map(function (f) { return '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>'; }).join('');
+    var showList = status && !stale && (status.addedCount + status.removedCount) > 0;
+    $('sync-detail').hidden = !showList;
+    if (showList) {
+      $('sync-detail-sum').textContent = 'ดูจุดที่เปลี่ยน (' + (status.addedCount + status.removedCount) + ')';
+      $('sync-detail-body').innerHTML = list('เพิ่มหรือเปลี่ยนข้อความ (' + status.addedCount + ')', status.added) + list('หายจากโค้ด (' + status.removedCount + ')', status.removed);
+    }
+    $('sync-btn').hidden = !(token || owner);
+    $('sync-btn').disabled = busy;
+    $('sync-btn').classList.toggle('nd-btn--busy', busy);
+    $('sync-btn-label').textContent = busy ? 'กำลังตรวจโค้ด…' : 'อัปเดตตอนนี้';
+    $('sync-logout').hidden = !token || busy;
+  }
+  function loadStatus() {
+    return fetch(STATUS + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (s) { if (s) status = s; render(); });
+  }
+  function gh(path, opt) {
+    opt = opt || {};
+    return fetch(API + path, { method: opt.method || 'GET', cache: 'no-store', body: opt.body ? JSON.stringify(opt.body) : undefined,
+      headers: { Authorization: 'Bearer ' + token, Accept: opt.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } })
+      .then(function (r) {
+        if (r.status === 401) throw { why: 'token ใช้ไม่ได้หรือหมดอายุ · กด "ตัดการเชื่อมต่อ" แล้ววาง token ใหม่' };
+        if (r.status === 403 || r.status === 404) throw { why: 'token นี้ไม่มีสิทธิ์ · ตอนสร้างต้องเลือก repo bma-docs และ Actions: Read and write' };
+        if (!r.ok) throw { why: 'GitHub ตอบกลับผิดพลาด (' + r.status + ')' };
+        return r.status === 204 ? null : (opt.raw ? r.text() : r.json());
+      }, function () { throw { why: 'ต่อ GitHub ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่' }; });
+  }
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  function findRun(since, tries) {
+    return gh('/actions/workflows/' + WF + '/runs?event=workflow_dispatch&per_page=5').then(function (j) {
+      var run = (j.workflow_runs || []).filter(function (r) { return Date.parse(r.created_at) >= since - 10000; })[0];
+      if (run && run.status === 'completed') return run;
+      if (tries <= 0) throw { why: 'รอนานเกินไป · ดูผลใน GitHub Actions' };
+      return wait(8000).then(function () { return findRun(since, tries - 1); });
+    });
+  }
+  function update() {
+    if (!token) { $('sync-connect').hidden = false; $('sync-token').focus(); return; }
+    var since = Date.now(); busy = true; render();
+    msg('info', 'สั่งตรวจโค้ด bma.health main แล้ว · ใช้เวลาประมาณ 1–2 นาที อยู่หน้านี้ต่อได้');
+    gh('/actions/workflows/' + WF + '/dispatches', { method: 'POST', body: { ref: 'main' } })
+      .then(function () { return wait(5000).then(function () { return findRun(since, 30); }); })
+      .then(function (run) {
+        if (run.conclusion !== 'success') throw { why: 'ตรวจไม่สำเร็จ · <a href="' + esc(run.html_url) + '" target="_blank" rel="noopener">ดูรายละเอียดใน GitHub Actions</a>', html: true };
+        return gh('/contents/' + STATUS + '?ref=main', { raw: true }).then(function (t) { status = JSON.parse(t); msg('success', 'ตรวจเสร็จ ' + fmtTime(status.checkedAt)); });
+      })
+      .catch(function (e) { msg('danger', e && e.html ? e.why : esc((e && e.why) || 'เกิดข้อผิดพลาด')); })
+      .then(function () { busy = false; render(); });
+  }
+  $('sync-btn').onclick = update;
+  $('sync-logout').onclick = function () { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} token = null; msg('', ''); render(); };
+  $('sync-form').onsubmit = function (ev) {
+    ev.preventDefault(); var v = $('sync-token').value.trim(); if (!v) return;
+    token = v; try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {}
+    $('sync-token').value = ''; $('sync-connect').hidden = true; update();
+  };
+  render(); loadStatus();
+})();
+</script>
 <script src="namon-select.js"></script>
 </body>
 </html>

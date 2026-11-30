@@ -1,0 +1,63 @@
+# ปุ่ม "อัปเดตตอนนี้" ในหน้า web-alerts-notifications.html สั่ง workflow นี้ (ผู้ใช้ 30 พ.ย. 69 1ข)
+# ตรวจว่าโค้ด bma.health main เปลี่ยนจุด Alert/Notification กี่จุดนับจาก "ที่มาโค้ด" ของทะเบียน → web-alerts-status.json
+# ไม่แก้ทะเบียน · กดได้เฉพาะคนที่มี token สิทธิ์ Actions ของ repo นี้ · repo สาธารณะ = ไม่กินนาที Actions
+# ต้องมี secret BMA_HEALTH_READ = fine-grained token อ่าน namonlims/bma.health (Contents: Read-only)
+name: alerts-status
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: alerts-status
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: docs
+      - name: ที่มาโค้ดของทะเบียน
+        id: src
+        working-directory: docs
+        env:
+          GH_TOKEN: ${{ secrets.BMA_HEALTH_READ }}
+        run: |
+          short=$(node -e 'const vm=require("vm"),fs=require("fs");const c={window:{}};vm.runInNewContext(fs.readFileSync("web-alerts-notifications.js","utf8"),c);process.stdout.write(c.window.ALERTS_NOTIFICATIONS.source||"")')
+          test -n "$short"
+          echo "sha=$(gh api repos/namonlims/bma.health/commits/$short -q .sha)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: namonlims/bma.health
+          ref: main
+          token: ${{ secrets.BMA_HEALTH_READ }}
+          path: new
+          sparse-checkout: |
+            src
+            scripts/ba
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: namonlims/bma.health
+          ref: ${{ steps.src.outputs.sha }}
+          token: ${{ secrets.BMA_HEALTH_READ }}
+          path: old
+          sparse-checkout: src
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: ตรวจจุด Alert
+        run: |
+          mkdir -p "$RUNNER_TEMP/babel" && cd "$RUNNER_TEMP/babel" && npm init -y >/dev/null && npm i --no-audit --no-fund @babel/parser @babel/traverse >/dev/null
+          cd "$GITHUB_WORKSPACE"
+          BABEL_FROM="$RUNNER_TEMP/babel/package.json" node docs/scripts/alerts-status.mjs --new new --old old --data docs/web-alerts-notifications.js --out docs/web-alerts-status.json
+      - name: บันทึกผล
+        working-directory: docs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web-alerts-status.json
+          git commit -m "ทะเบียน Alert เว็บ: ตรวจโค้ดล่าสุด $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 5; done; exit 1
