@@ -450,7 +450,7 @@
   .uf-node.xp .go { display: inline-flex; align-items: center; gap: var(--dim-space-100, 4px); font-size: var(--type-size-xxs, 10px); font-weight: var(--type-weight-bold, 700); }
   .uf-node.xp .go .material-symbols-outlined { font-size: var(--type-size-xs, 12px); }
   .uf-node.xp-kiosk { background: var(--surface-colorfulbadge-blue, #DBEAFE); border-color: var(--text-colorfulbadge-blue, #1D4ED8); color: var(--text-colorfulbadge-blue, #1D4ED8); }
-  .uf-node.xp-web { background: var(--surface-colorfulbadge-green, #E2F3EB); border-color: var(--text-colorfulbadge-green, #007549); color: var(--text-colorfulbadge-green, #007549); }
+  .uf-node.xp-web { background: var(--surface-colorfulbadge-teal, #D1F6EE); border-color: var(--text-colorfulbadge-teal, #196C65); color: var(--text-colorfulbadge-teal, #196C65); }
   .uf-node.xp-cross { background: var(--surface-colorfulbadge-indigo, #EEF2FF); border-color: var(--text-colorfulbadge-indigo, #4F46E5); color: var(--text-colorfulbadge-indigo, #4F46E5); }
   .uf-node.xp:hover { box-shadow: 0 0 0 var(--dim-space-100, 4px) var(--surface-colorfulbadge-indigo, #EEF2FF); }
   .uf-node.xp:focus-visible { outline: var(--dim-stroke-200, 2px) solid var(--text-colorfulbadge-indigo, #4F46E5); outline-offset: var(--dim-space-100, 4px); }
@@ -473,7 +473,7 @@
 <header>
   <a class="back" href="index.html"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>หน้ารวมเอกสาร</a>
   <h1>User flow · Service Design แอป BMA Health (bma.mobile)</h1>
-  <p class="lede">เส้นทางผู้รับบริการในแอปมือถือ ตั้งแต่เข้าสู่ระบบ จองนัด มารับบริการ Telemedicine ชำระเงิน จนดูแลตัวเองหลังกลับบ้าน · กดกล่องเพื่อดู route และกติกา · กล่องเส้นประสีฟ้า/เขียว = ไปทำต่อที่ตู้ Kiosk หรือเจ้าหน้าที่ (เว็บ) กดแล้วเปิด flow ของอุปกรณ์นั้นในแท็บใหม่</p>
+  <p class="lede">เส้นทางผู้รับบริการในแอปมือถือ ตั้งแต่เข้าสู่ระบบ จองนัด มารับบริการ Telemedicine ชำระเงิน จนดูแลตัวเองหลังกลับบ้าน · กดกล่องเพื่อดู route และกติกา · กล่องเส้นประสีน้ำเงิน = ไปทำต่อที่ตู้ Kiosk · สีเขียวอมฟ้า = เจ้าหน้าที่ (เว็บ) กดแล้วเปิด flow ของอุปกรณ์นั้นในแท็บใหม่</p>
   <div class="meta">
     <span><b>อ้างอิง</b> bma.mobile src/app/Routes.jsx · หน้าใน src/features · docs/journey/journey.json (bma.health)</span>
     <span><b>อัปเดต</b> 30 พ.ย. 69 (bma.mobile main fa2bf88 · 25 พ.ย. 69)</span>
@@ -537,7 +537,7 @@ const KIND = { start:'เริ่ม / จบ', action:'หน้าจอแ�
 const LANES = [
   { k:'cust', t:'ผู้รับบริการ', d:'ทำอะไร / อยู่ที่ไหน', b:'b-blue' },
   { k:'app', t:'หน้าจอแอป', d:'สิ่งที่เห็นในมือถือ', b:'b-purple' },
-  { k:'other', t:'อุปกรณ์อื่น', d:'ตู้ Kiosk · เว็บเจ้าหน้าที่ (HCIS)', b:'b-green' },
+  { k:'other', t:'อุปกรณ์อื่น', d:'ตู้ Kiosk · เว็บเจ้าหน้าที่ (HCIS)', b:'b-teal' },
   { k:'sys', t:'ระบบสนับสนุน', d:'บัญชีผู้ใช้ · ThaiD · OTP · ชำระเงิน', b:'b-grey' },
 ];
 /* ปลายทางของโหนดข้ามอุปกรณ์ — เปิดแท็บใหม่ */

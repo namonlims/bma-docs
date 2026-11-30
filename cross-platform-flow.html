@@ -467,7 +467,7 @@
   .xp-lane-l a.dev .ext { font-size: var(--type-size-sm, 14px); }
   .xp-lane-l .d { font-size: var(--type-size-xxs, 10px); color: var(--text-content-tertiary, #858C92); }
   .d-kiosk { color: var(--text-colorfulbadge-blue, #1D4ED8); }
-  .d-web { color: var(--text-colorfulbadge-green, #007549); }
+  .d-web { color: var(--text-colorfulbadge-teal, #196C65); }
   .d-mobile { color: var(--text-colorfulbadge-purple, #7E22CE); }
 
   a.xn {
@@ -484,7 +484,7 @@
   a.xn .go { display: inline-flex; align-items: center; gap: var(--dim-space-100, 4px); font-size: var(--type-size-xxs, 10px); font-weight: var(--type-weight-bold, 700); }
   a.xn .go .material-symbols-outlined { font-size: var(--type-size-xs, 12px); }
   a.xn.kiosk { border-color: var(--text-colorfulbadge-blue, #1D4ED8); } a.xn.kiosk .go { color: var(--text-colorfulbadge-blue, #1D4ED8); }
-  a.xn.web { border-color: var(--text-colorfulbadge-green, #007549); } a.xn.web .go { color: var(--text-colorfulbadge-green, #007549); }
+  a.xn.web { border-color: var(--text-colorfulbadge-teal, #196C65); } a.xn.web .go { color: var(--text-colorfulbadge-teal, #196C65); }
   a.xn.mobile { border-color: var(--text-colorfulbadge-purple, #7E22CE); } a.xn.mobile .go { color: var(--text-colorfulbadge-purple, #7E22CE); }
   a.xn:hover, a.xn:focus-visible, a.xn.hot { box-shadow: var(--shadow-card); transform: translateY(-1px); }
   a.xn:focus-visible { outline: var(--dim-stroke-200, 2px) solid var(--border-brandPrimary-default, #007549); outline-offset: var(--dim-space-100, 4px); }
@@ -521,7 +521,7 @@
 </header>
 
 <section class="sec" id="chart">
-  <div class="sec-head"><h2>1 · เส้นทางข้ามอุปกรณ์</h2><p>คอลัมน์ = ช่วงของการมารับบริการ · เลน = อุปกรณ์ · เส้นเขียว = ข้อมูลส่งถึงกันจริง · เส้นส้มประ = MOCK แต่ละระบบมีข้อมูลชุดของตัวเอง</p></div>
+  <div class="sec-head"><h2>1 · เส้นทางข้ามอุปกรณ์</h2><p>คอลัมน์ = ช่วงของการมารับบริการ · เลน = อุปกรณ์ · เส้นทึบ = ข้อมูลส่งถึงกันจริง · เส้นส้มประ = MOCK แต่ละระบบมีข้อมูลชุดของตัวเอง</p></div>
   <div class="legend">
     <span class="k"><span class="sw e-wired"></span>ส่งข้อมูลถึงกันจริง (wired)</span>
     <span class="k"><span class="sw e-mock"></span>MOCK · ยังไม่ต่อกัน</span>
@@ -634,7 +634,7 @@ box.addEventListener('mouseleave', () => setHover(null));
 box.addEventListener('focusin', (e) => { const a = e.target.closest('a.xn'); if (a) { hover = a.dataset.id; box.querySelector('.xp-edges').classList.add('dim'); box.querySelectorAll('.xp-edges g').forEach((g, i) => { const [f, t] = EDGES[i]; g.classList.toggle('hot', f === hover || t === hover); }); } });
 
 const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
-const cell = (n) => `<a href="${n.href}" target="_blank" rel="noopener"><span class="badge ${n.dev === 'kiosk' ? 'b-blue' : n.dev === 'web' ? 'b-green' : 'b-purple'}">${esc(DEVS[n.dev].n)}</span> ${esc(n.t)} <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span></a>`;
+const cell = (n) => `<a href="${n.href}" target="_blank" rel="noopener"><span class="badge ${n.dev === 'kiosk' ? 'b-blue' : n.dev === 'web' ? 'b-teal' : 'b-purple'}">${esc(DEVS[n.dev].n)}</span> ${esc(n.t)} <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span></a>`;
 document.getElementById('ho-body').innerHTML = EDGES.filter((e) => e[3] !== 'in').map(([a, b, data, st]) => `<tr><td>${cell(byId[a])}</td><td>${cell(byId[b])}</td><td>${esc(data)}</td><td class="st"><span class="badge ${ST[st][0]}">${ST[st][1]}</span></td></tr>`).join('');
 render();
 document.fonts?.ready.then(render);
