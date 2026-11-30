@@ -125,6 +125,13 @@
   .kb-connect .nd-input { font-size: var(--nd-type-size-base, 16px); }
   .kb-msg { font-size: var(--nd-type-size-sm, 14px); color: var(--nd-text-secondary, #636B72); padding: var(--nd-space-600, 24px); }
   .kb-msg.is-err { color: var(--nd-text-danger, #C81E1E); }
+  /* ล็อกอิน Google ก่อนเข้า (ผู้ใช้ 30 พ.ย. 69 "บังคับให้ login ก่อนเลย") · ยังไม่ผ่าน = ซ่อนทุกอย่าง เหลือการ์ดนี้ */
+  .kb.is-locked .kb-sync, .kb.is-locked .kb-filter, .kb.is-locked .kb-explorer { display: none !important; }
+  .kb-login { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--nd-space-400, 16px); max-width: 480px; margin: var(--nd-space-600, 24px) auto 0; padding: var(--nd-space-800, 32px) var(--nd-space-600, 24px); border: var(--nd-stroke-100, 1px) solid var(--nd-border-quiet, #F4F5F5); border-radius: var(--nd-radius-300, 10px); background: var(--nd-surface-card, #FFFFFF); box-shadow: var(--nd-shadow-card, 0 1px 4px rgb(63 91 250 / 0.10), 0 1px 8px rgb(63 91 250 / 0.14)); }
+  .kb-login p { margin: 0; font-size: var(--nd-type-size-sm, 14px); color: var(--nd-text-secondary, #636B72); }
+  .kb-login .kb-gbtn { min-height: 44px; display: flex; justify-content: center; }
+  .kb-login .kb-login-err { color: var(--nd-text-danger, #C81E1E); }
+  .kb-login .kb-login-err:empty { display: none; }
   .kb-hide, .kb [hidden] { display: none !important; }
   .kb-explorer.is-full { grid-template-columns: minmax(0, 1fr); }
 
@@ -152,7 +159,7 @@
 </style>
 </head>
 <body class="nd-root">
-<main class="kb">
+<main class="kb is-locked" id="kb-main">
 
   <header class="kb-head">
     <div class="kb-brand">
@@ -166,6 +173,13 @@
     </div>
   </header>
   <div class="kb-rule" aria-hidden="true"></div>
+
+  <section class="kb-login" id="kb-login" aria-labelledby="kb-login-h" hidden>
+    <h2 class="nd-title nd-title--page" id="kb-login-h">เข้าสู่ระบบด้วย Google</h2>
+    <p>เปิดได้เฉพาะบัญชีเจ้าของ · เนื้อหาบนเว็บเข้ารหัสไว้</p>
+    <div class="kb-gbtn" id="kb-gbtn"></div>
+    <p class="kb-login-err" id="kb-login-err" aria-live="polite"></p>
+  </section>
 
   <label class="kb-filter nd-field" for="kb-q" id="kb-filter" hidden>
     <span class="nd-field__label">ค้นหาชื่อไฟล์ในทุกโฟลเดอร์</span>
@@ -408,26 +422,34 @@
     return { meta: meta, html: wrap.innerHTML };
   };
 
-  /* ── เนื้อหาฉบับบันทึก (เข้ารหัส) · ใส่รหัสผ่านครั้งเดียว เก็บกุญแจในเบราว์เซอร์นี้ ── */
+  /* ── เนื้อหาฉบับบันทึก (เข้ารหัส) · ล็อกอิน Google ของเจ้าของ → Apps Script ตรวจบัญชีฝั่ง server แล้วส่งกุญแจ (ผู้ใช้ 30 พ.ย. 69 "ให้ login ได้อย่างเดียว")
+     กุญแจเก็บใน sessionStorage (ปิดแท็บ = ล็อกอินใหม่) · ใช้ Google token จากด่านหน้าแรก (ut-cred) ถ้ายังไม่หมดอายุ ไม่ต้องกดซ้ำ ── */
   var KEY_STORE = 'kb-content-key', snapFile = null, snapText = null;
+  var KEY_URL = 'https://script.google.com/macros/s/AKfycbw8sRGKyJBdJTgyGJsW65DxkIPI0tAtYMHmdF1jJ14TmxpsJFiW8ozPe0TXYIwV-dzK/exec';
+  var GOOGLE_CLIENT_ID = '815797516574-00m2cmpb25fkl2ip9cecqmpfogt5952l.apps.googleusercontent.com';
+  try { localStorage.removeItem(KEY_STORE); } catch (e) {}   /* กุญแจจากรุ่นรหัสผ่านเดิม */
   var b64 = function (s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
-  var ub64 = function (buf) { var u = new Uint8Array(buf), s = ''; for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
   var getSnapFile = function () {
     if (!snapFile) snapFile = fetch('kae-second-brain-content.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw { kind: 'snapnet' }; return r.json(); }, function () { throw { kind: 'snapnet' }; });
     snapFile.catch(function () { snapFile = null; });
     return snapFile;
   };
-  var storedKey = function (salt) { try { var k = JSON.parse(localStorage.getItem(KEY_STORE) || 'null'); return k && k.salt === salt ? k.raw : null; } catch (e) { return null; } };
+  var storedKey = function (salt) { try { var k = JSON.parse(sessionStorage.getItem(KEY_STORE) || 'null'); return k && k.salt === salt ? k.raw : null; } catch (e) { return null; } };
+  var hasKey = function () { try { return !!sessionStorage.getItem(KEY_STORE); } catch (e) { return false; } };
+  var dropKey = function () { try { sessionStorage.removeItem(KEY_STORE); } catch (e) {} };
+  var credOk = function (c) {
+    try { var s = c.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return JSON.parse(atob(s)).exp * 1000 > Date.now() + 30000; } catch (e) { return false; }
+  };
+  var fetchKey = function (cred) {
+    return fetch(KEY_URL, { method: 'POST', body: JSON.stringify({ kb: cred }) })
+      .then(function (r) { return r.json(); }, function () { throw { kind: 'keynet' }; })
+      .then(function (j) { if (!j || !j.ok || !j.key) throw { kind: 'denied' }; sessionStorage.setItem(KEY_STORE, JSON.stringify(j.key)); });
+  };
   var decryptWith = function (snap, raw) {
     return crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', false, ['decrypt'])
       .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(snap.iv) }, k, b64(snap.data)); })
       .then(function (buf) { return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); })
       .then(function (t) { snapText = JSON.parse(t); return snapText; });
-  };
-  var deriveKey = function (snap, pass) {
-    return crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits'])
-      .then(function (k) { return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(snap.kdf.salt), iterations: snap.kdf.iter }, k, 256); })
-      .then(ub64);
   };
   /* ข้อความของไฟล์: หลังกดอัปเดต (มี token) อ่านจาก GitHub · ไม่งั้นอ่านจากฉบับบันทึก */
   var ghText = function (path) { return gh('/contents/' + path.split('/').map(encodeURIComponent).join('/') + '?ref=' + BRANCH, true); };
@@ -436,7 +458,7 @@
     if (source === 'live' && token) return ghText(path).then(function (t) { cache[path] = t; return t; });
     var fromSnap = snapText ? Promise.resolve(snapText) : getSnapFile().then(function (snap) {
       var raw = storedKey(snap.kdf.salt); if (!raw) throw { kind: 'locked' };
-      return decryptWith(snap, raw).catch(function () { try { localStorage.removeItem(KEY_STORE); } catch (e) {} throw { kind: 'locked' }; });
+      return decryptWith(snap, raw).catch(function () { dropKey(); throw { kind: 'locked' }; });
     });
     return fromSnap.then(function (all) {
       if (all[path] != null) return all[path];
@@ -444,27 +466,36 @@
       throw { kind: 'nosnap' };
     });
   };
-  var showUnlock = function (err, thenFile) {
-    panel.hidden = false;
-    panel.innerHTML = '<div class="kb-connect">' +
-      '<div class="kb-phead"><h3 class="nd-title nd-title--page">ใส่รหัสผ่านเพื่ออ่านเนื้อหา</h3><p>ใส่ครั้งเดียว เบราว์เซอร์นี้จะจำไว้ · เนื้อหาบนเว็บเข้ารหัสไว้ คนอื่นเปิดไฟล์ได้ก็อ่านไม่ออก</p></div>' +
-      (err ? '<p class="nd-notice nd-notice--danger">' + esc(err) + '</p>' : '') +
-      '<form id="kb-unlock-form" autocomplete="off"><label class="nd-field" for="kb-pass"><span class="nd-field__label">รหัสผ่าน</span><input class="nd-input" id="kb-pass" type="password" required></label>' +
-      '<button type="submit" class="nd-btn nd-btn--fill">ปลดล็อก</button><button type="button" class="nd-btn" id="kb-connect-cancel">ยกเลิก</button></form></div>';
-    $('kb-connect-cancel').addEventListener('click', function () { selectFolder(current, { list: true }); });
-    if (!mobile.matches) $('kb-pass').focus();
-    $('kb-unlock-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = $('kb-pass').value; if (!v) return;
-      var btn = e.target.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = 'กำลังปลดล็อก…';
-      getSnapFile().then(function (snap) {
-        return deriveKey(snap, v).then(function (raw) {
-          return decryptWith(snap, raw).then(function () { try { localStorage.setItem(KEY_STORE, JSON.stringify({ salt: snap.kdf.salt, raw: raw })); } catch (er) {} });
-        }).catch(function (er) { throw er && er.kind ? er : { kind: 'badpass' }; });
-      }).then(function () { readFile(thenFile, true); }, function (er) {
-        showUnlock(er.kind === 'badpass' ? 'รหัสผ่านไม่ถูก ลองอีกครั้ง' : errText(er), thenFile);
-      });
+  /* หน้าล็อกอิน: ซ่อนทุกอย่าง เหลือปุ่ม Google · ผ่านแล้วค่อยแสดงหน้า (then) */
+  var kbMain = $('kb-main'), loginBox = $('kb-login'), loginErr = $('kb-login-err'), afterLogin = null, gsiReady = false;
+  var unlockPage = function () { kbMain.classList.remove('is-locked'); loginBox.hidden = true; var t = afterLogin; afterLogin = null; if (t) t(); };
+  var onGoogle = function (r) {
+    loginErr.textContent = 'กำลังเข้าสู่ระบบ…';
+    try { sessionStorage.setItem('ut-cred', r.credential); } catch (e) {}
+    fetchKey(r.credential).then(unlockPage, function (e) {
+      loginErr.textContent = e && e.kind === 'denied' ? 'บัญชีนี้เปิดไม่ได้ · เลือกบัญชีเจ้าของ' : 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';
     });
+  };
+  var renderGsi = function () {
+    if (!window.google || !google.accounts) return setTimeout(renderGsi, 300);
+    if (!gsiReady) { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle }); gsiReady = true; }
+    $('kb-gbtn').innerHTML = '';
+    google.accounts.id.renderButton($('kb-gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'th' });
+  };
+  var lockPage = function (then) {
+    dropKey(); snapText = null; afterLogin = then;
+    kbMain.classList.add('is-locked'); loginBox.hidden = false; loginErr.textContent = '';
+    if (!document.querySelector('script[src*="accounts.google.com/gsi/client"]')) {
+      var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; document.head.appendChild(s);
+    }
+    renderGsi();
+  };
+  /* เข้าหน้า: มีกุญแจในแท็บนี้แล้ว → เข้าเลย · มี token จากด่านหน้าแรก → ขอกุญแจเงียบ ๆ · ไม่งั้นล็อกอิน */
+  var ensureLogin = function (then) {
+    if (hasKey()) { kbMain.classList.remove('is-locked'); then(); return; }
+    var c = null; try { c = sessionStorage.getItem('ut-cred'); } catch (e) {}
+    if (c && credOk(c)) { fetchKey(c).then(function () { kbMain.classList.remove('is-locked'); then(); }, function () { lockPage(then); }); return; }
+    lockPage(then);
   };
 
   var folderOf = function (p) { return (FOLDERS.filter(function (f) { return (byFolder[f.id] || []).indexOf(p) > -1; })[0] || FOLDERS[0]).id; };
@@ -483,7 +514,7 @@
       panel.innerHTML = head + '<div class="kb-phead"><div class="kb-ptitle"><h3>' + esc(shortName(path)) + '</h3></div></div>' + r.meta + '<article class="kb-md">' + r.html + '</article>';
     }).catch(function (e) {
       if (openFile !== path) return;
-      if (e && e.kind === 'locked') { showUnlock(null, path); return; }
+      if (e && e.kind === 'locked') { lockPage(function () { readFile(path, true); }); return; }
       if (e && (e.kind === 'auth' || e.kind === 'access')) { showConnect(errText(e), 'file', path); return; }
       panel.innerHTML = head + '<p class="kb-msg is-err">' + esc(errText(e)) + '</p>';
     });
@@ -543,7 +574,7 @@
   });
   (mobile.addEventListener ? mobile.addEventListener.bind(mobile, 'change') : mobile.addListener.bind(mobile))(placePanel);
 
-  setStatus(); loadSnapshot();
+  ensureLogin(function () { setStatus(); loadSnapshot(); });
 })();
 </script>
 <script src="docs-frame.js"></script>

@@ -958,7 +958,7 @@
     if (!p.email || !p.email_verified) { lerr.textContent = 'อ่านบัญชีไม่ได้ ลองใหม่อีกครั้ง'; return; }
     sha256(String(p.email).toLowerCase()).then(function (h) {
       if (h !== OWNER_SHA256) { showDenied(); return; }
-      try { sessionStorage.setItem('ut-owner', '1'); } catch (er) {}
+      try { sessionStorage.setItem('ut-owner', '1'); sessionStorage.setItem('ut-cred', r.credential); } catch (er) {}   /* ut-cred = ให้หน้า Kae second brain ขอกุญแจเนื้อหาได้โดยไม่ต้องกดล็อกอินซ้ำ (ผู้ใช้ 30 พ.ย. 69) */
       closeLock(true);
     });
   };
