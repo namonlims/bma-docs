@@ -1,17 +1,18 @@
 // Namon — agent mascot (3D clay · มีชีวิต) · ใช้: <script type="module" src="namon-agent.js"></script> แล้ว <namon-agent pose="working" size="120"></namon-agent>
-// pose: idle (รอ) · thinking (LLM กำลังคิด) · working (agent กำลังแก้) · done (เสร็จ) · waiting (รอคนอนุมัติ) · sleep (ออฟไลน์/ผิดพลาด)
+// pose: idle (รอ) · thinking (LLM กำลังคิด) · working (agent กำลังแก้) · done (เสร็จ) · waiting (รอคนอนุมัติ) · sleep (ออฟไลน์/ผิดพลาด · ในห้องทำงาน = ว่างนานแล้ว) · rest (นั่งเฉย ๆ ไม่เดิน · ในห้องทำงาน = เพิ่งว่าง)
 // เคารพ prefers-reduced-motion (ภาพนิ่ง) · หยุดวาดเมื่อมองไม่เห็น · ?still=1 = ภาพนิ่งสำหรับถ่ายภาพ
 import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js'
 
 const C = { body: 0x5C7BFF, shade: 0x4A68FF, clover: 0xC6F432, cloverDark: 0x9CCB1C, white: 0xFDFDFB, eye: 0x15171C, cheek: 0xF27FA6, leaf: 0x9CCB1C, leafDark: 0xC6F432, pink: 0xE0607E, blue: 0x3F5BFA, lime: 0xC6F432 }
-export const POSES = ['idle', 'thinking', 'working', 'done', 'waiting', 'sleep', 'cry']
-const LABEL = { idle: 'Namon เดินเล่น พร้อมทำงาน', thinking: 'Namon กำลังคิด', working: 'Namon กำลังลงมือแก้', done: 'Namon ทำเสร็จแล้ว', waiting: 'Namon รอคุณอนุมัติ', sleep: 'Namon พักอยู่', cry: 'Namon ร้องไห้' }
+export const POSES = ['idle', 'thinking', 'working', 'done', 'waiting', 'sleep', 'rest', 'cry']
+const LABEL = { idle: 'Namon เดินเล่น พร้อมทำงาน', thinking: 'Namon กำลังคิด', working: 'Namon กำลังลงมือแก้', done: 'Namon ทำเสร็จแล้ว', waiting: 'Namon รอคุณอนุมัติ', sleep: 'Namon พักอยู่', rest: 'Namon นั่งรองาน', cry: 'Namon ร้องไห้' }
 
 const clay = (c, extra = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.66, metalness: 0, ...extra })
 const mesh = (g, m, cast = true) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = false; return o }
-function blob(a = 0.98, b = 1.2, n = 2.25, seg = 96) {
+// ทรงก้อน mochi แบบ "Meet Blobs" (ผู้ใช้ 30 พ.ย. 69): เตี้ยลง กว้างขึ้น ก้นบานนุ่ม
+function blob(a = 1.08, b = 1.1, n = 2.6, seg = 96) {
   const pts = []
-  for (let i = 0; i <= seg; i++) { const t = -Math.PI / 2 + (i / seg) * Math.PI, c = Math.cos(t), s = Math.sin(t); const x = a * Math.pow(Math.abs(c), 2 / n), y = b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n); pts.push(new THREE.Vector2(Math.max(x, 0.0001) * (1 + 0.13 * (1 - (y + b) / (2 * b))), y + b + 0.16)) }
+  for (let i = 0; i <= seg; i++) { const t = -Math.PI / 2 + (i / seg) * Math.PI, c = Math.cos(t), s = Math.sin(t); const x = a * Math.pow(Math.abs(c), 2 / n), y = b * Math.sign(s) * Math.pow(Math.abs(s), 2 / n); pts.push(new THREE.Vector2(Math.max(x, 0.0001) * (1 + 0.2 * (1 - (y + b) / (2 * b))), y + b + 0.16)) }
   BLOB_PTS = pts
   return new THREE.LatheGeometry(pts, 128)
 }
@@ -101,18 +102,18 @@ function build(pose, prop, agent = 'namon') {
     const g = new THREE.Group()
     // ตาแบบเดิม: จุดดำมีขอบขาว + ประกาย 1 จุด (ผู้ใช้ 21 พ.ย. 69 "ปรับตากลับมาแบบเดิม") · ยังแปะบนผิวตัว
     // ตาน่ารักขึ้น (ผู้ใช้ 21 พ.ย. 69): ยังเป็นจุดดำขอบขาว แต่โตขึ้น · รีสูง · ประกายใหญ่ 1 + เล็ก 1 · ตาห่างและต่ำลงเล็กน้อย
-    const rim = mesh(new THREE.SphereGeometry(0.17, 40, 32), clay(C.white, { roughness: 0.35 }), false); rim.scale.set(1, 1.16 * squash, 0.4); g.add(rim)
-    const e = mesh(new THREE.SphereGeometry(0.145, 40, 32), eyeM, false); e.scale.set(1, 1.18 * squash, 0.45); e.position.set(look[0] * 0.5, look[1] * 0.5 * squash, 0.025); g.add(e)
-    const h = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 12), hiM); h.scale.set(1, 1.15, 1); h.position.set(look[0] * 0.5 + 0.05, look[1] * 0.5 * squash + 0.06 * squash, 0.085); g.add(h)
-    const h2 = new THREE.Mesh(new THREE.SphereGeometry(0.023, 12, 8), hiM); h2.position.set(look[0] * 0.5 - 0.045, look[1] * 0.5 * squash - 0.065 * squash, 0.08); g.add(h2)
-    onSurface(g, x * 1.18, 1.95, -0.01); R.eyes.push(g); return g
+    // ตาแบบ Blobs (ผู้ใช้ 30 พ.ย. 69 "ปรับตาให้น่ารักกว่านี้"): ไม่มีขอบขาว · เม็ดถั่วดำเงารีตั้ง · ประกายใหญ่มุมบน + จุดเล็กมุมล่าง · ต่ำและห่างกันขึ้น
+    // ตาเม็ดลูกปัดแบบภาพ Pinterest (ผู้ใช้ 30 พ.ย. 69 "ทำตาให้น่ารักแบบรูป"): เม็ดกลมเล็ก ดำเงา นูนจากผิว · ประกายจุดเดียว · ห่างกันกว้าง
+    const e = mesh(new THREE.SphereGeometry(0.098, 40, 32), eyeM, false); e.scale.set(1, 1.08 * squash, 0.62); e.position.set(look[0] * 0.35, look[1] * 0.35 * squash, 0); g.add(e)
+    const h = new THREE.Mesh(new THREE.SphereGeometry(0.026, 16, 12), hiM); h.scale.set(1, 1, 0.5); h.position.set(look[0] * 0.35 + 0.034, look[1] * 0.35 * squash + 0.036 * squash, 0.045); g.add(h)
+    onSurface(g, x * 1.6, 1.7, -0.014); R.eyes.push(g); return g
   }
-  const arcEye = (x, up = true) => { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.028, 16, 48, Math.PI), eyeM); if (!up) t.rotation.z = Math.PI; g.add(t); onSurface(g, x * 1.18, up ? 1.92 : 1.97, 0.005); return g }
+  const arcEye = (x, up = true) => { const g = new THREE.Group(); const t = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.022, 16, 48, Math.PI), eyeM); if (!up) t.rotation.z = Math.PI; g.add(t); onSurface(g, x * 1.6, up ? 1.67 : 1.71, 0.025); if (!up) g.rotation.x = -g.rotation.x; return g } // ตาหลับ (โค้งลง): ยกพ้นผิว + เอียงตามผิวหัว — เดิมครึ่งล่างจมในตัว เหลือโผล่แค่ปลาย 2 ข้าง ดูเป็น 4 ตา (ผู้ใช้ 22 พ.ย. 69)
   // ปากขีดสั้น หางงอนสองข้าง
-  const mouth = () => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.016, 12, 32, Math.PI), eyeM); t.rotation.z = Math.PI; const g = new THREE.Group(); g.add(t); onSurface(g, 0, 1.8, 0.005); return g }
-  for (const sx of [-1, 1]) { const ch = mesh(new THREE.SphereGeometry(0.09, 32, 24), clay(C.cheek, { roughness: 0.7, transparent: true, opacity: 0.85 }), false); ch.scale.set(1.35, 0.78, 0.3); onSurface(ch, sx * 0.5, 1.77, -0.01); bodyG.add(ch) }
+  const mouth = () => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.016, 12, 32, Math.PI), eyeM); t.rotation.z = Math.PI; const g = new THREE.Group(); g.add(t); onSurface(g, 0, 1.55, 0.005); return g }
+  for (const sx of [-1, 1]) { const ch = mesh(new THREE.SphereGeometry(0.1, 32, 24), clay(C.cheek, { roughness: 0.7, transparent: true, opacity: 0.8 }), false); ch.scale.set(1.35, 0.75, 0.3); onSurface(ch, sx * 0.64, 1.52, -0.01); bodyG.add(ch) }
   // ใบโคลเวอร์ 4 แฉก (หัวใจ) สีเขียวมะนาว
-  const sprout = new THREE.Group(); sprout.position.set(0.38, 2.42, 0); sprout.rotation.z = -0.28
+  const sprout = new THREE.Group(); sprout.position.set(0.38, 2.22, 0); sprout.rotation.z = -0.28
   const stem = mesh(new THREE.CylinderGeometry(0.028, 0.04, 0.56, 20), clay(C.cloverDark)); stem.position.set(0.03, 0.26, 0); stem.rotation.z = -0.1; sprout.add(stem)
   const heart = new THREE.Shape(); heart.moveTo(0, 0); heart.bezierCurveTo(-0.02, 0.1, -0.2, 0.16, -0.2, 0.3); heart.bezierCurveTo(-0.2, 0.42, -0.06, 0.45, 0, 0.36); heart.bezierCurveTo(0.06, 0.45, 0.2, 0.42, 0.2, 0.3); heart.bezierCurveTo(0.2, 0.16, 0.02, 0.1, 0, 0)
   const heartGeo = new THREE.ExtrudeGeometry(heart, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03, bevelSegments: 6, curveSegments: 24 }); heartGeo.translate(0, 0, -0.02)
@@ -120,11 +121,11 @@ function build(pose, prop, agent = 'namon') {
   ;[0, 1, 2, 3].forEach((i) => { const lf = mesh(heartGeo, clay(i % 2 ? C.clover : 0xA9D61F, { roughness: 0.5 })); const pv = new THREE.Group(); pv.rotation.z = (i * Math.PI) / 2 + Math.PI / 4; lf.position.y = 0.03; lf.rotation.x = 0.12; pv.add(lf); head.add(pv) })
   const dot = mesh(new THREE.SphereGeometry(0.045, 16, 12), clay(C.cloverDark)); head.add(dot)
   sprout.add(head); bodyG.add(sprout); R.sprout = sprout
-  const arm = (side, rz = 0, rx = 0, y = 1.0) => { const a = mesh(new THREE.CapsuleGeometry(0.17, 0.32, 12, 24), clay(SHADE)); const piv = new THREE.Group(); piv.position.set(side * 0.92, y + 0.25, 0.2); a.position.set(0, -0.22, 0); piv.add(a); piv.rotation.z = side * rz; piv.rotation.x = rx; piv.userData = { side, rz, rx }; return piv }
+  const arm = (side, rz = 0, rx = 0, y = 1.0) => { const a = mesh(new THREE.CapsuleGeometry(0.17, 0.32, 12, 24), clay(SHADE)); const piv = new THREE.Group(); piv.position.set(side * 1.0, y + 0.2, 0.2); a.position.set(0, -0.22, 0); piv.add(a); piv.rotation.z = side * rz; piv.rotation.x = rx; piv.userData = { side, rz, rx }; return piv }
   const feet = []; for (const sx of [-1, 1]) { const f = mesh(new THREE.CapsuleGeometry(0.17, 0.16, 12, 24), clay(SHADE)); f.scale.set(1, 1, 1.05); f.position.set(sx * 0.34, 0.25, 0.05); f.userData.base = f.position.clone(); root.add(f); feet.push(f) }
   R.feet = feet
   let L = arm(-1, 0.35), Rr = arm(1, 0.35)
-  if (pose === 'idle') { bodyG.add(eye(-0.24), eye(0.24), mouth()) }
+  if (pose === 'idle' || pose === 'rest') { bodyG.add(eye(-0.24), eye(0.24), mouth()) } // rest = นั่งเฉย ๆ: หายใจ + กะพริบตา ไม่เดิน
   if (pose === 'thinking') {
     bodyG.add(eye(-0.24, [0.05, 0.06]), eye(0.24, [0.05, 0.06])); Rr = arm(1, 2.3, -0.5, 1.15); bodyG.rotation.z = 0.06
     ;[[1.15, 2.05, 0.07], [1.38, 2.3, 0.1], [1.68, 2.55, 0.13]].forEach(([x, y, r], i) => { const d = mesh(new THREE.SphereGeometry(r, 32, 24), clay(C.white)); d.position.set(x, y, 0.2); d.userData = { base: y, i }; root.add(d); R.extras.push(d) })
@@ -148,14 +149,29 @@ function build(pose, prop, agent = 'namon') {
   // ร้องไห้ = ไม่มีสิทธิเข้าถึง (ผู้ใช้ 25 พ.ย. 69): คิ้วตก · ปากคว่ำ · น้ำตาไหล · แขนห้อย
   if (pose === 'cry') {
     bodyG.add(eye(-0.24, [0, -0.03]), eye(0.24, [0, -0.03]))
-    for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.15, 8, 16), eyeM), g = new THREE.Group(); b.rotation.z = Math.PI / 2 + sx * -0.45; g.add(b); onSurface(g, sx * 0.3, 2.2, 0.01); bodyG.add(g) }
-    const fr = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.02, 12, 32, Math.PI), eyeM), fg = new THREE.Group(); fr.position.y = -0.05; fg.add(fr); onSurface(fg, 0, 1.75, 0.005); bodyG.add(fg); R.frown = fr
+    for (const sx of [-1, 1]) { const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.15, 8, 16), eyeM), g = new THREE.Group(); b.rotation.z = Math.PI / 2 + sx * -0.45; g.add(b); onSurface(g, sx * 0.36, 1.92, 0.01); bodyG.add(g) }
+    const fr = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.02, 12, 32, Math.PI), eyeM), fg = new THREE.Group(); fr.position.y = -0.05; fg.add(fr); onSurface(fg, 0, 1.52, 0.005); bodyG.add(fg); R.frown = fr
     const tearM = new THREE.MeshPhysicalMaterial({ color: 0x8FD3FF, roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.95 })
     for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) { const g = new THREE.Group(), d = mesh(new THREE.SphereGeometry(0.075, 24, 18), tearM, false), tip = mesh(new THREE.ConeGeometry(0.056, 0.12, 20), tearM, false); tip.position.y = 0.085; g.add(d, tip); g.userData = { sx, i }; bodyG.add(g); R.extras.push(g) }
     L = arm(-1, 0.12); Rr = arm(1, 0.12); bodyG.rotation.x = 0.1
   }
-  if (prop && PROPS[prop] && pose !== 'working') { L = arm(-1, -0.15, -1.05, 1.0); Rr = arm(1, -0.15, -1.05, 1.0); const pr = makeProp(prop); pr.position.set(0, 1.05, 1.02); pr.scale.setScalar(0.95); hop.add(pr); R.prop = pr }
+  if (prop && PROPS[prop] && pose !== 'working') { L = arm(-1, -0.15, -1.05, 0.85); Rr = arm(1, -0.15, -1.05, 0.85); const pr = makeProp(prop); pr.position.set(0, 0.88, 1.1); pr.scale.setScalar(0.95); hop.add(pr); R.prop = pr }
   bodyG.add(L, Rr); R.L = L; R.R = Rr
+  // buddy ตัวจิ๋วลอยข้างหัว (ผู้ใช้ 30 พ.ย. 69 1ก): ก้อน blob ทรงเดียวกัน สีโคลเวอร์ · ตาเม็ดถั่ว + แก้ม · ลอยขึ้นลงเบา ๆ
+  const bud = new THREE.Group(), budBody = new THREE.Group(); bud.add(budBody)
+  budBody.add(mesh(blob(), clay(C.clover, { roughness: 0.6 }))); budBody.children[0].scale.set(1, 1, ZS)
+  for (const sx of [-1, 1]) {
+    const be = new THREE.Group(), ball = mesh(new THREE.SphereGeometry(0.11, 32, 24), eyeM, false); ball.scale.set(1, 1.08, 0.62); be.add(ball)
+    const bh = new THREE.Mesh(new THREE.SphereGeometry(0.03, 16, 12), hiM); bh.scale.set(1, 1, 0.5); bh.position.set(0.04, 0.04, 0.06); be.add(bh)
+    if (pose === 'sleep') { be.clear(); const arc = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.04, 12, 32, Math.PI), eyeM); arc.rotation.z = Math.PI; be.add(arc) }
+    onSurface(be, sx * 0.5, 1.62, -0.015); budBody.add(be)
+    const bc = mesh(new THREE.SphereGeometry(0.12, 24, 18), clay(C.cheek, { roughness: 0.7, transparent: true, opacity: 0.85 }), false); bc.scale.set(1.35, 0.75, 0.3); onSurface(bc, sx * 0.7, 1.42, -0.01); budBody.add(bc)
+  }
+  const bm = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.025, 12, 32, Math.PI), eyeM), bmg = new THREE.Group(); bm.rotation.z = Math.PI; bmg.add(bm); onSurface(bmg, 0, 1.45, 0.005); budBody.add(bmg)
+  const bleaf = mesh(new THREE.SphereGeometry(0.16, 24, 16), clay(C.cloverDark, { roughness: 0.5 })); bleaf.scale.set(1.5, 0.6, 0.7); bleaf.position.set(0.12, 2.42, 0); bleaf.rotation.z = 0.5; budBody.add(bleaf)
+  budBody.scale.setScalar(0.27); budBody.position.y = -0.32
+  bud.position.set(-1.15, 2.3, 0.35); bud.rotation.y = 0.45; bud.userData.baseY = 2.3
+  root.add(bud); R.buddy = bud
   root.rotation.y = -0.32
   return R
 }
@@ -167,6 +183,9 @@ function animate(R, pose, t) {
   const sq = pose === 'sleep' ? 0.02 : 0.025
   R.bodyG.scale.y = (pose === 'sleep' ? 0.86 : 1) * (1 + br * sq); R.bodyG.scale.x = (pose === 'sleep' ? 1.08 : 1) * (1 - br * sq * 0.6)
   R.sprout.rotation.z = -0.28 + s(t * 1.7) * 0.1
+  if (R.buddy) { const amp = pose === 'sleep' ? 0.03 : 0.09; R.buddy.position.y = R.buddy.userData.baseY + s(t * 2.4) * amp; R.buddy.rotation.z = s(t * 1.8) * 0.12
+    // หมุนตัว (turn / หันเดิน) แล้ว buddy ยังอยู่ซ้ายของหัวและหันหน้าเข้ากล้อง ไม่ไปทับหัว
+    const th = R.root.rotation.y + (R.root.parent ? R.root.parent.rotation.y : 0), c = Math.cos(-th), sn = Math.sin(-th); R.buddy.position.x = -1.15 * c + 0.35 * sn; R.buddy.position.z = 1.15 * sn + 0.35 * c; R.buddy.rotation.y = 0.45 - th }
   // กะพริบตาทุก ~3.2 วินาที
   const bl = (t % 3.2) < 0.12 ? 0.12 : 1; R.eyes.forEach((e) => { e.scale.y = bl })
   const swing = (a, amt, sp, ph = 0) => { if (R.prop) return; a.rotation.z = a.userData.side * a.userData.rz + s(t * sp + ph) * amt }
@@ -187,12 +206,14 @@ function animate(R, pose, t) {
   if (pose === 'sleep') { R.extras.forEach((z) => { const k = ((t * 0.5 + z.userData.i * 0.33) % 1); z.position.y = 1.9 + k * 0.7 + z.userData.i * 0.08; z.material.opacity = 1 - k; z.material.transparent = true }) }
   if (pose === 'cry') {
     R.hop.position.y = Math.abs(s(t * 9)) * 0.018; R.bodyG.rotation.z = s(t * 1.6) * 0.04; R.root.rotation.y = -0.12 + s(t * 0.7) * 0.06; R.sprout.rotation.z = -0.62 + s(t * 1.7) * 0.06; R.frown.scale.x = 1 + s(t * 9) * 0.08
-    R.extras.forEach((d) => { const k = (t * 0.55 + d.userData.i / 3 + (d.userData.sx > 0 ? 0.17 : 0)) % 1, y = 1.8 - k * 0.95; onSurface(d, d.userData.sx * (0.31 + k * 0.1), y, 0.02); d.scale.setScalar(Math.min(1, k * 6) * (1 - Math.max(0, k - 0.85) / 0.15)) })
+    R.extras.forEach((d) => { const k = (t * 0.55 + d.userData.i / 3 + (d.userData.sx > 0 ? 0.17 : 0)) % 1, y = 1.55 - k * 0.85; onSurface(d, d.userData.sx * (0.42 + k * 0.1), y, 0.02); d.scale.setScalar(Math.min(1, k * 6) * (1 - Math.max(0, k - 0.85) / 0.15)) })
   }
 }
 
 // ตัววาด WebGL ตัวเดียวใช้ร่วมกันทุกตัว (เบราว์เซอร์ให้ WebGL ได้ราว 16 อัน) → วาดทีละตัวแล้วคัดลอกลง canvas 2D ของแต่ละตัว
 let SH = null
+// ฉากรวม (ห้องทำงาน 3D · office3d.js) สร้างตัวละครตัวเดียวกันลงในฉากของตัวเอง
+export { THREE, build as buildNamon, animate as animateNamon }
 const INST = new Set()
 function shared(px) {
   if (!SH) {
@@ -219,7 +240,8 @@ export function createNamon(canvas, { pose = 'idle', size = 160, still = false, 
   canvas.width = px; canvas.height = px
   const ctx = canvas.getContext('2d')
   const scene = new THREE.Scene()
-  const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 100); if (size <= 96) { cam.position.set(0.6, 2.0, 7.1); cam.lookAt(0.08, 1.66, 0) } else { cam.position.set(0.9, 2.0, 10.2); cam.lookAt(0, 1.55, 0) }
+  // ขนาดเล็ก (≤96): ถอยกล้อง + เลื่อนซ้าย ให้ buddy ไม่โดนตัดขอบ (30 พ.ย. 69)
+  const cam = new THREE.PerspectiveCamera(26, 1, 0.1, 100); if (size <= 96) { cam.position.set(0.4, 1.95, 7.9); cam.lookAt(-0.1, 1.5, 0) } else { cam.position.set(0.9, 2.0, 10.2); cam.lookAt(0, 1.55, 0) }
   scene.add(new THREE.HemisphereLight(0xffffff, 0xcfe0e6, 1.35)); const fill = new THREE.DirectionalLight(0xfff4ea, 0.55); fill.position.set(3, 2, 5); scene.add(fill)
   const key = new THREE.DirectionalLight(0xffffff, 1.7); key.position.set(-2, 9, 4); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 8; key.shadow.bias = -0.0004
   Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 0.5, far: 20 }); scene.add(key)
