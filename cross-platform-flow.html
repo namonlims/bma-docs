@@ -18,7 +18,7 @@
   body {
     margin: 0;
     min-height: 100dvh;
-    background: var(--brand-p50, #F4FBF8);
+    background: var(--surface-card-100, #FFFFFF); /* พื้นขาว (ผู้ใช้ 30 พ.ย. 69) */
     color: var(--text-content-default, #363B3F);
     font-family: var(--type-family-body, 'Sarabun', system-ui, sans-serif);
     font-size: var(--type-size-sm, 14px);
@@ -72,7 +72,7 @@
     position: sticky; top: 0; z-index: 5;
     margin: 0 calc(-1 * var(--dim-space-600, 24px));
     padding: var(--dim-space-200, 8px) var(--dim-space-600, 24px);
-    background: var(--brand-p50, #F4FBF8);
+    background: var(--surface-card-100, #FFFFFF);
     border-bottom: var(--dim-stroke-100, 1px) solid var(--border-neutral-tertiary, #E2E4E6);
     display: flex; gap: var(--dim-space-200, 8px);
     overflow-x: auto; scrollbar-width: none;
@@ -511,7 +511,6 @@
 <body>
 <main class="page">
 <header>
-  <a class="back" href="index.html"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>หน้ารวมเอกสาร</a>
   <h1>Process flow (Swimlane) · เชื่อม 3 ระบบ Kiosk · Web · Mobile App</h1>
   <p class="lede">ผู้รับบริการ 1 คน (นายสมชาย มีสุข · HN 67-00001) เดินผ่านอุปกรณ์ไหนบ้างใน 1 ครั้ง และข้อมูลอะไรส่งต่อกัน · <b>กดกล่องหรือชื่ออุปกรณ์ เพื่อเปิด flow ของอุปกรณ์นั้นในแท็บใหม่</b> · ชี้ที่กล่องเพื่อดูว่าส่งข้อมูลอะไรไปไหน</p>
   <div class="meta">
