@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="tokens.css" />
 <link rel="stylesheet" href="namon-tokens.css">
 <link rel="stylesheet" href="namon-doc-theme.css">
+<link rel="stylesheet" href="namon-components.css">
 <script src="docs-frame.js"></script>
 <style>
   * { box-sizing: border-box; }
@@ -146,6 +147,28 @@
   .rule-body .grp { display: flex; flex-direction: column; gap: var(--dim-space-200, 8px); }
   .rule-body .grp + .grp { padding-top: var(--dim-space-400, 16px); border-top: 1px solid var(--border-neutral-quaternary, #F4F5F5); }
   .rule-body td:first-child { white-space: nowrap; font-weight: var(--type-weight-medium, 500); }
+  /* ปุ่มอัปเดต: ดึง .claude/rules/ux-writing.md ล่าสุดจาก GitHub (ผู้ใช้ 1 ธ.ค. 69) */
+  .uxw-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--dim-space-300, 12px) var(--dim-space-600, 24px); }
+  .uxw-sync { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--dim-space-200, 8px) var(--dim-space-300, 12px); }
+  .uxw-sync .st { margin: 0; font-size: var(--type-size-xs, 12px); color: var(--text-content-tertiary, #8A9096); text-align: right; }
+  .uxw-sync .st b { color: var(--text-content-default, #363B3F); font-weight: var(--type-weight-medium, 500); }
+  .uxw-sync .nd-btn .ms { font-size: var(--type-size-lg, 18px); }
+  .uxw-sync .nd-btn.is-busy .ms { animation: uxw-spin 1s linear infinite; }
+  @keyframes uxw-spin { to { transform: rotate(360deg); } }
+  .rules[hidden], .uxw-connect[hidden], .uxw-sync [hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .uxw-sync .nd-btn.is-busy .ms { animation: none; } }
+  .uxw-connect { display: flex; flex-direction: column; gap: var(--dim-space-400, 16px); padding: var(--dim-space-500, 20px); border: 1px solid var(--border-brandPrimary-quaternary, #DCE2FF); border-radius: var(--dim-radius-300, 10px); background: var(--surface-card-100, #FFFFFF); box-shadow: var(--shadow-card); margin-bottom: var(--dim-space-400, 16px); }
+  .uxw-connect h3 { margin: 0; font-size: var(--type-size-base, 16px); color: var(--text-brandPrimary-default, #3F5BFA); }
+  .uxw-connect h4 { margin: 0 0 var(--dim-space-200, 8px); font-size: var(--type-size-xs, 12px); color: var(--text-content-tertiary, #8A9096); }
+  .uxw-connect p, .uxw-connect ol { margin: 0; }
+  .uxw-connect ol { padding-left: var(--dim-space-500, 20px); display: flex; flex-direction: column; gap: var(--dim-space-100, 4px); }
+  .uxw-connect form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--dim-space-300, 12px); }
+  .uxw-connect .nd-field { flex: 1 1 260px; }
+  .uxw-err { padding: var(--dim-space-200, 8px) var(--dim-space-300, 12px); border-radius: var(--dim-radius-200, 8px); background: #FEF3F2; color: #B42318; }
+  .rule-body.md > :first-child { margin-top: 0; }
+  .rule-body.md p, .rule-body.md blockquote { margin: 0; }
+  .rule-body.md blockquote { padding-left: var(--dim-space-300, 12px); border-left: 2px solid var(--border-brandPrimary-quaternary, #DCE2FF); color: var(--text-content-secondary, #636B72); }
+  @media (max-width: 767px) { .uxw-sync { justify-content: flex-start; } .uxw-sync .st { text-align: left; flex-basis: 100%; } }
   .rule-body .x { color: #B42318; }
   .rule-body .ok { color: var(--text-positive-secondary, #1B867D); font-weight: var(--type-weight-medium, 500); }
   .dd { table-layout: fixed; width: 100%; }
@@ -263,11 +286,20 @@
 
   <!-- กติกาฉบับเต็ม -->
   <section class="sec" id="rules-full" data-g="rule">
-    <div class="sec-head">
-      <h2>กติกา UX writing</h2>
-      <p>ตรงกับ <a href="https://github.com/namonlims/bma.health/blob/main/.claude/rules/ux-writing.md" target="_blank" rel="noopener"><code>.claude/rules/ux-writing.md</code></a> ฉบับ 30 พ.ย. 69 · กดหัวข้อเพื่อกางทีละหัวข้อ · ตัวอย่างผิด → ถูก ดูข้อ 3.15</p>
+    <div class="sec-head uxw-head">
+      <div>
+        <h2>กติกา UX writing</h2>
+        <p>ตรงกับ <a href="https://github.com/namonlims/bma.health/blob/main/.claude/rules/ux-writing.md" target="_blank" rel="noopener"><code>.claude/rules/ux-writing.md</code></a></p>
+      </div>
+      <div class="uxw-sync">
+        <p class="st" id="uxw-status" aria-live="polite">ฉบับบันทึก 30 พ.ย. 69</p>
+        <button type="button" class="nd-btn nd-btn--fill" id="uxw-sync"><span class="ms" aria-hidden="true">sync</span>อัปเดต</button>
+        <button type="button" class="nd-btn" id="uxw-logout" hidden>ตัดการเชื่อมต่อ</button>
+      </div>
     </div>
-    <div class="rules">
+    <section class="uxw-connect" id="uxw-connect" hidden></section>
+    <div class="rules" id="uxw-live" hidden></div>
+    <div class="rules" id="uxw-saved">
 
       <details class="rule" name="uxw" open>
         <summary><span class="no-pill">1</span><span class="t"><b>น้ำเสียง (ไม่มีเพศ)</b><small>ไม่ลงท้าย · ไม่ใช้สรรพนาม · ไม่เรียก "คุณ"</small></span><span class="ms chev">expand_more</span></summary>
@@ -796,6 +828,91 @@
   tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.tab, true); window.scrollTo(0, 0); }); });
   var h = (location.hash || '').slice(1);
   show(['rule', 'use', 'persona', 'inside'].indexOf(h) >= 0 ? h : 'rule', false);
+})();
+</script>
+<script>
+/* ── ปุ่ม "อัปเดต": ดึง .claude/rules/ux-writing.md ล่าสุดจาก GitHub (namonlims/bma.health · main) แล้ววาดเป็นหัวข้อกางได้แบบเดียวกับฉบับบันทึก
+   repo เป็น private → ใช้ token อ่านอย่างเดียวที่เก็บในเบราว์เซอร์นี้ (คีย์เดียวกับหน้า Agent Flow · เชื่อมครั้งเดียวใช้ได้ทั้งสองหน้า) ── */
+(function(){
+  const REPO="namonlims/bma.health",BRANCH="main",FILE=".claude/rules/ux-writing.md",API="https://api.github.com/repos/"+REPO;
+  const TOKEN_KEY="af-gh-token",DATA_KEY="uxw-md",SAVED_DATE=new Date("2026-11-30T23:59:00+07:00");
+  const $=id=>document.getElementById(id);
+  const TH=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+  const day=d=>d.getDate()+" "+TH[d.getMonth()]+" "+String((d.getFullYear()+543)%100).padStart(2,"0");
+  const fmt=d=>day(d)+" · "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+" น.";
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  let token=null;try{token=localStorage.getItem(TOKEN_KEY)}catch(e){}
+  const gh=(path,raw)=>fetch(API+path,{cache:"no-store",headers:{Authorization:"Bearer "+token,Accept:raw?"application/vnd.github.raw+json":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"}})
+    .then(r=>{if(r.ok)return raw?r.text():r.json();const e=new Error(r.status);e.status=r.status;
+      e.kind=r.status===401?"auth":(r.status===403&&r.headers.get("x-ratelimit-remaining")==="0")?"rate":(r.status===403||r.status===404)?"access":"http";throw e},
+      e=>{if(e.kind)throw e;const x=new Error("net");x.kind="net";throw x});
+  const errText=e=>({auth:"token ใช้ไม่ได้หรือหมดอายุ — วาง token ใหม่",access:"token นี้อ่าน repo bma.health ไม่ได้ — สร้างใหม่โดยเลือก repo นี้ และ Contents: Read-only",rate:"เรียก GitHub ครบโควตาชั่วโมงนี้แล้ว — ลองใหม่ภายหลัง",net:"เชื่อมต่อ GitHub ไม่ได้ — ตรวจอินเทอร์เน็ตแล้วกด \"อัปเดต\" อีกครั้ง",lib:"โหลดตัวแปลงข้อความไม่ได้ — ลองใหม่อีกครั้ง"})[e&&e.kind]||("GitHub ตอบกลับผิดพลาด"+(e&&e.status?" ("+e.status+")":"")+" — ลองใหม่อีกครั้ง");
+  const libs=[["https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js","marked"],["https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js","DOMPurify"]];
+  const loadLibs=()=>Promise.all(libs.map(([src,g])=>window[g]?null:new Promise((ok,no)=>{const el=document.createElement("script");el.src=src;el.onload=ok;el.onerror=()=>{const x=new Error("lib");x.kind="lib";no(x)};document.head.appendChild(el)})));
+  function status(msg,d){
+    $("uxw-logout").hidden=!token;
+    const st=$("uxw-status");
+    if(msg){st.textContent=msg;return}
+    if(d){st.innerHTML="อัปเดตเมื่อ <b>"+fmt(new Date(d.fetchedAt))+"</b> · แก้ล่าสุดใน repo "+day(new Date(d.commit.date))+" · "+esc(d.commit.sha.slice(0,7));return}
+    st.textContent="ฉบับบันทึก 30 พ.ย. 69";
+  }
+  /* แยกไฟล์ตามหัวข้อ ## / ### → การ์ดกางได้: เลขข้อ = ป้าย · วงเล็บท้ายหัวข้อ (ที่มา) = บรรทัดรอง */
+  function render(md){
+    md=md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/,"");
+    const secs=[];let cur=null;
+    md.split(/\r?\n/).forEach(l=>{
+      const m=l.match(/^#{2,3}\s+(.*)$/);
+      if(m){cur={h:m[1].trim(),body:[]};secs.push(cur)}else if(cur)cur.body.push(l);
+    });
+    const wrap=$("uxw-live");let first=true;
+    wrap.innerHTML=secs.filter(x=>x.body.join("").trim()).map(x=>{
+      const nm=x.h.match(/^(\d+(?:\.\d+)?)\.?\s+(.*)$/);
+      let no=nm?nm[1]:"•",title=nm?nm[2]:x.h,sub="";
+      const pm=title.match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(pm){title=pm[1];sub=pm[2]}
+      let body=DOMPurify.sanitize(marked.parse(x.body.join("\n")));
+      body=body.replace(/<table>/g,'<div class="tbl-wrap"><table>').replace(/<\/table>/g,"</table></div>");
+      const open=first?" open":"";first=false;
+      return '<details class="rule" name="uxw-live"'+open+'><summary><span class="no-pill">'+esc(no)+'</span><span class="t"><b>'+DOMPurify.sanitize(marked.parseInline(title))+'</b>'+(sub?'<small>'+esc(sub)+'</small>':"")+'</span><span class="ms chev">expand_more</span></summary><div class="rule-body md">'+body+'</div></details>';
+    }).join("\n");
+    wrap.querySelectorAll("table").forEach(t=>{
+      const hs=[...t.querySelectorAll("thead th")].map(th=>th.textContent);
+      const xi=hs.findIndex(h=>/Don't/.test(h)),oi=hs.findIndex(h=>/(^|\s)Do$/.test(h.trim()));
+      if(xi<0||oi<0)return;
+      t.querySelectorAll("tbody tr").forEach(tr=>{const c=tr.children;if(c[xi])c[xi].classList.add("x");if(c[oi])c[oi].classList.add("ok")});
+    });
+    wrap.hidden=false;$("uxw-saved").hidden=true;
+  }
+  function showSaved(){$("uxw-live").hidden=true;$("uxw-saved").hidden=false}
+  function use(d){
+    if(new Date(d.commit.date)<=SAVED_DATE){showSaved();$("uxw-logout").hidden=!token;
+      $("uxw-status").innerHTML="ฉบับบันทึกใหม่กว่า repo · repo แก้ล่าสุด "+day(new Date(d.commit.date))+" · "+esc(d.commit.sha.slice(0,7));return Promise.resolve()}
+    return loadLibs().then(()=>{render(d.md);status(null,d)})}
+  function showConnect(err){
+    const box=$("uxw-connect");box.hidden=false;
+    box.innerHTML='<div><h3>เชื่อมต่อ GitHub</h3><p>อัปเดตต้องอ่าน repo bma.health · ทำครั้งเดียว · token อ่านอย่างเดียว เก็บในเบราว์เซอร์นี้เท่านั้น</p></div>'+
+      (err?'<p class="uxw-err" role="alert">'+esc(err)+'</p>':'')+
+      '<div><h4>สร้าง token</h4><ol><li>เปิด <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>'+
+      '<li>Repository access → Only select repositories → <b>namonlims/bma.health</b></li><li>Permissions → Contents: <b>Read-only</b></li><li>กด Generate token แล้วคัดลอกมาวางด้านล่าง</li></ol></div>'+
+      '<form id="uxw-form" autocomplete="off"><label class="nd-field" for="uxw-token"><span class="nd-field__label">Token</span><input class="nd-input" id="uxw-token" type="password" placeholder="เช่น github_pat_…" required></label>'+
+      '<button class="nd-btn nd-btn--fill" type="submit">เชื่อมต่อและอัปเดต</button><button class="nd-btn" type="button" id="uxw-cancel">ยกเลิก</button></form>';
+    $("uxw-form").onsubmit=ev=>{ev.preventDefault();const v=$("uxw-token").value.trim();if(!v)return;token=v;try{localStorage.setItem(TOKEN_KEY,v)}catch(e){}box.hidden=true;sync()};
+    $("uxw-cancel").onclick=()=>{box.hidden=true};
+    $("uxw-token").focus();
+  }
+  function sync(){
+    if(!token){showConnect(null);return}
+    const btn=$("uxw-sync");btn.classList.add("is-busy");btn.disabled=true;status("กำลังอัปเดตจาก GitHub…");
+    Promise.all([gh("/commits?sha="+BRANCH+"&path="+encodeURIComponent(FILE)+"&per_page=1"),gh("/contents/"+FILE+"?ref="+BRANCH,true),loadLibs()])
+      .then(([cm,md])=>{const d={commit:{sha:cm[0].sha,date:cm[0].commit.committer.date},fetchedAt:new Date().toISOString(),md};
+        try{localStorage.setItem(DATA_KEY,JSON.stringify(d))}catch(e){}return use(d)})
+      .catch(e=>{if(e&&(e.kind==="auth"||e.kind==="access")){showConnect(errText(e));status()}else status(errText(e))})
+      .finally(()=>{btn.classList.remove("is-busy");btn.disabled=false});
+  }
+  $("uxw-sync").onclick=sync;
+  $("uxw-logout").onclick=()=>{token=null;try{localStorage.removeItem(TOKEN_KEY)}catch(e){}status()};
+  /* เปิดหน้า: เคยอัปเดตในเครื่องนี้ และใหม่กว่าฉบับบันทึก → แสดงฉบับนั้น */
+  let local=null;try{local=JSON.parse(localStorage.getItem(DATA_KEY)||"null")}catch(e){}
+  if(local&&local.md&&new Date(local.commit.date)>SAVED_DATE)use(local).catch(()=>status());else status();
 })();
 </script>
 </body>
