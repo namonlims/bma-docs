@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>UX writing · ปลั๊กอิน Figma</title>
+<title>UX writing rule</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="namon-tokens.css">
+<link rel="stylesheet" href="namon-doc-theme.css">
 <script src="docs-frame.js"></script>
 <style>
   * { box-sizing: border-box; }
@@ -104,7 +106,7 @@
   .dial { display: grid; grid-template-columns: auto 1fr auto; gap: var(--dim-space-200, 8px); align-items: center; padding: var(--dim-space-300, 12px) var(--dim-space-400, 16px); border: 1px solid var(--border-neutral-tertiary, #E4E7EA); border-radius: var(--dim-radius-300, 10px); }
   .dial span { font-size: var(--type-size-xs, 12px); color: var(--text-content-secondary, #636B72); }
   .dial small { grid-column: 1 / -1; color: var(--text-content-tertiary, #6B7280); font-size: var(--type-size-xs, 12px); }
-  .track { position: relative; height: 8px; border-radius: 9999px; background: linear-gradient(90deg, #F4D77A, #007549); min-width: 80px; }
+  .track { position: relative; height: 8px; border-radius: 9999px; background: linear-gradient(90deg, #F4D77A, var(--brand-p700, #3F5BFA)); min-width: 80px; }
   .track i { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; border: 3px solid #1B2420; }
   .say { display: grid; grid-template-columns: 1fr 1fr; gap: var(--dim-space-200, 8px) var(--dim-space-400, 16px); }
   .say-h { display: flex; align-items: center; gap: 6px; font-weight: 700; }
@@ -113,6 +115,61 @@
   .bubble small { display: block; font-weight: normal; margin-top: 2px; opacity: .8; }
   .bubble.do { background: #E2F3EB; border: 1px solid #9FD6BC; }
   .bubble.dont { background: #FDECEC; border: 1px solid #F3B4B4; text-decoration: line-through; text-decoration-color: #B42318; }
+  /* แท็บกลุ่ม */
+  .gtabs { position: sticky; top: 0; z-index: 5; display: flex; gap: var(--dim-space-100, 4px); overflow-x: auto; scrollbar-width: none; background: var(--surface-card-100, #fff); border-bottom: 1px solid var(--border-neutral-tertiary, #E4E7EA); margin: calc(-1 * var(--dim-space-600, 24px)) calc(-1 * var(--dim-space-400, 16px)) 0; padding: var(--dim-space-200, 8px) var(--dim-space-400, 16px) 0; }
+  .gtabs::-webkit-scrollbar { display: none; }
+  .gtabs button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--dim-space-200, 8px); min-height: 44px; padding: 0 var(--dim-space-400, 16px); border: 0; border-bottom: 2px solid transparent; background: transparent; font: inherit; font-size: var(--type-size-sm, 14px); color: var(--text-content-secondary, #636B72); cursor: pointer; white-space: nowrap; }
+  .gtabs button .ms { font-size: 20px; }
+  .gtabs button:hover { color: var(--text-brandPrimary-default, #3F5BFA); background: var(--surface-brandPrimary-quaternary, #EEF1FF); }
+  .gtabs button[aria-selected="true"] { color: var(--text-brandPrimary-default, #007549); border-bottom-color: var(--border-brandPrimary-default, #007549); font-weight: var(--type-weight-bold, 700); }
+  section[data-g][hidden] { display: none; }
+  @media (max-width: 767px) { .gtabs { gap: 0; } .gtabs button { padding: 0 var(--dim-space-300, 12px); } .gtabs button .ms { display: none; } }
+  #example { order: 3; }
+
+  /* กติกาฉบับเต็ม (กางทีละหัวข้อ) */
+  .rules { display: flex; flex-direction: column; gap: var(--dim-space-200, 8px); }
+  .rule { border: 1px solid var(--border-brandPrimary-quaternary, #DCE2FF); border-radius: var(--dim-radius-300, 10px); background: var(--surface-card-100, #fff); box-shadow: var(--shadow-card); }
+  .rule > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--dim-space-300, 12px); min-height: 52px; padding: var(--dim-space-200, 8px) var(--dim-space-400, 16px); }
+  .rule > summary::-webkit-details-marker { display: none; }
+  .rule > summary .no-pill { flex: 0 0 var(--dim-size-800, 40px); width: var(--dim-size-800, 40px); height: 24px; padding: 0; border-radius: var(--dim-radius-full, 9999px); display: grid; place-items: center; font-size: var(--type-size-xs, 12px); font-weight: var(--type-weight-bold, 700); background: var(--surface-brandPrimary-quaternary, #F4FBF8); color: var(--text-brandPrimary-default, #007549); }
+  .rule > summary .t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+  .rule > summary .t b { font-size: var(--type-size-base, 16px); }
+  .rule > summary .t small { color: var(--text-content-secondary, #636B72); font-size: var(--type-size-xs, 12px); }
+  .rule > summary .chev { transition: transform .2s; color: var(--text-content-tertiary, #8A9096); }
+  .rule[open] > summary .chev { transform: rotate(180deg); }
+  .rule > summary:hover { background: var(--surface-brandPrimary-quaternary, #EEF1FF); border-radius: var(--dim-radius-300, 10px); }
+  .rule[open] > summary:hover { border-radius: var(--dim-radius-300, 10px) var(--dim-radius-300, 10px) 0 0; }  /* เนื้อหาเริ่มที่ขอบซ้ายเดียวกับชื่อหัวข้อ = ระยะขอบ 16 + ป้ายเลข 40 + ช่องไฟ 12 */
+  .rule-body { display: flex; flex-direction: column; gap: var(--dim-space-400, 16px); padding: var(--dim-space-400, 16px) var(--dim-space-400, 16px) var(--dim-space-500, 20px) calc(var(--dim-space-400, 16px) + var(--dim-size-800, 40px) + var(--dim-space-300, 12px)); border-top: 1px solid var(--border-neutral-quaternary, #F4F5F5); }
+  @media (max-width: 767px) { .rule-body { padding-left: var(--dim-space-400, 16px); } }
+  .rule-body h4 { margin: 0; font-size: var(--type-size-sm, 14px); font-weight: var(--type-weight-bold, 700); color: var(--text-content-default, #363B3F); }
+  .rule-body ul, .rule-body ol { margin: 0; padding-left: var(--dim-space-500, 20px); display: flex; flex-direction: column; gap: var(--dim-space-100, 4px); }
+  .rule-body .grp { display: flex; flex-direction: column; gap: var(--dim-space-200, 8px); }
+  .rule-body .grp + .grp { padding-top: var(--dim-space-400, 16px); border-top: 1px solid var(--border-neutral-quaternary, #F4F5F5); }
+  .rule-body td:first-child { white-space: nowrap; font-weight: var(--type-weight-medium, 500); }
+  .rule-body .x { color: #B42318; }
+  .rule-body .ok { color: var(--text-positive-secondary, #1B867D); font-weight: var(--type-weight-medium, 500); }
+  .dd { table-layout: fixed; width: 100%; }
+  .dd th:nth-child(1), .dd th:nth-child(2) { width: 38%; }
+  .dd th .ms { font-size: var(--type-size-base, 16px); vertical-align: -3px; margin-right: var(--dim-space-100, 4px); }
+  .dd th:nth-child(1) { color: #B42318; } .dd th:nth-child(2) { color: var(--text-positive-secondary, #1B867D); }
+  .rule-body .dd td:first-child { white-space: normal; font-weight: var(--type-weight-regular, 400); }
+  @media (max-width: 767px) {
+    .dd thead { display: none; }
+    .dd, .dd tbody, .dd tr, .dd td { display: block; width: auto; min-width: 0; }
+    .dd tr { padding: var(--dim-space-300, 12px); border-bottom: 1px solid var(--border-neutral-quaternary, #F4F5F5); }
+    .dd tr:last-child { border-bottom: 0; }
+    .rule-body .dd td { padding: 0; border: 0; }
+    .rule-body .dd td + td { margin-top: var(--dim-space-100, 4px); }
+    .dd td.x, .dd td.ok { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--dim-space-200, 8px); white-space: normal; overflow-wrap: anywhere; }
+    .dd td.x::before, .dd td.ok::before { font-size: var(--type-size-xs, 12px); font-weight: var(--type-weight-bold, 700); }
+    .dd td.x::before { content: "Don't"; }
+    .dd td.ok::before { content: "Do"; }
+    .dd td:last-child { color: var(--text-content-tertiary, #8A9096); font-size: var(--type-size-xs, 12px); padding-left: 52px !important; }
+  }
+  .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--dim-space-200, 8px) var(--dim-space-400, 16px); margin: 0; }
+  .kv dt { color: var(--text-content-tertiary, #8A9096); }
+  .kv dd { margin: 0; }
+  @media (max-width: 767px) { .kv { grid-template-columns: 1fr; gap: 0; } .kv dd { margin-bottom: var(--dim-space-200, 8px); } .rule-body td:first-child { white-space: normal; } }
   @media (max-width: 1023px) { .grid4 { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 767px) {
     .profile { grid-template-columns: 1fr; } .profile-info div { grid-template-columns: 1fr; gap: 0; }
@@ -142,25 +199,18 @@
 <body>
 <main class="page">
 
-  <section class="hero">
-    <img src="assets/ux-writing/namon-wording.png" alt="Namon Wording ตัวละครสีเหลืองถือปากกา" width="96" height="96" />
-    <div class="hero-body">
-      <h1>UX writing · ปลั๊กอิน Figma</h1>
-      <p>เลือกเฟรม UI ใน Figma แล้วกด Generate ปลั๊กอินจะอ่านข้อความทุกจุด จัดประเภท (ปุ่ม · ป๊อปอัป · แท็บ · ว่าง · toast) แล้วเสนอข้อความใหม่ตามกติกา UX writing ของ PHCIS ให้เทียบก่อนกด "นำไปใช้" ทีละข้อ</p>
-      <div class="chips">
-        <span class="chip">น้ำเสียงไม่มีเพศ</span>
-        <span class="chip">กติกาเดียวกับเว็บ</span>
-        <span class="chip grey">ตรวจในเครื่อง · ไม่ส่งออก</span>
-        <span class="chip warn">Generate ส่ง Claude API เมื่อกดยืนยัน</span>
-      </div>
-    </div>
-  </section>
+  <nav class="gtabs" role="tablist" aria-label="กลุ่มเนื้อหา">
+    <button type="button" role="tab" data-tab="rule" aria-selected="true"><span class="ms">rule</span>กติกา</button>
+    <button type="button" role="tab" data-tab="use" aria-selected="false"><span class="ms">play_circle</span>วิธีใช้งาน</button>
+    <button type="button" role="tab" data-tab="persona" aria-selected="false"><span class="ms">face</span>ตัวละคร</button>
+    <button type="button" role="tab" data-tab="inside" aria-selected="false"><span class="ms">settings</span>เบื้องหลังปลั๊กอิน</button>
+  </nav>
 
   <!-- Character + Persona -->
-  <section class="sec" id="persona">
+  <section class="sec" id="persona" data-g="persona">
     <div class="sec-head">
       <h2>ตัวละคร · Namon Wording</h2>
-      <p>ผู้เขียนข้อความประจำ PHCIS · สรุปจากกติกา <code>ux-writing.md</code> ทุกข้อ ปรับได้ถ้าอยากเปลี่ยนนิสัย</p>
+      <p>ผู้เขียนข้อความประจำ PHCIS · สรุปจากกติกา <a href="https://github.com/namonlims/bma.health/blob/main/.claude/rules/ux-writing.md" target="_blank" rel="noopener"><code>ux-writing.md</code></a> ทุกข้อ ปรับได้ถ้าอยากเปลี่ยนนิสัย</p>
     </div>
 
     <div class="profile">
@@ -196,10 +246,10 @@
       <div class="say-h dont"><span class="ms">cancel</span>Namon Wording ไม่พูด</div>
       <div class="bubble do">บันทึกแล้ว</div><div class="bubble dont">บันทึกสำเร็จ !</div>
       <div class="bubble do">คุณต้องการออกโดยไม่บันทึก?<small>กลับไปกรอกต่อ / ออกโดยไม่บันทึก</small></div><div class="bubble dont">คุณต้องการออกจากหน้านี้หรือไม่ค่ะ<small>ตกลง / ยกเลิก</small></div>
-      <div class="bubble do">ยังไม่มีรายการ</div><div class="bubble dont">ไม่พบข้อมูลนะคะ</div>
+      <div class="bubble do">ไม่พบผู้รับบริการที่ตรงกับคำค้นหรือตัวกรอง<small>ลองเปลี่ยนคำค้นหรือล้างตัวกรอง</small></div><div class="bubble dont">ไม่พบข้อมูลนะคะ</div>
       <div class="bubble do">กรอกเลขบัตรประชาชน 13 หลัก</div><div class="bubble dont">คุณกรอกเลขบัตรผิดครับ</div>
     </div>
-    <p class="note">กติกาเบื้องหลัง: ไม่เรียกผู้ใช้ว่า "คุณ" (ข้อยกเว้นเดียว: หัวข้อป๊อปอัปออกโดยไม่บันทึก) · ไม่ลงท้าย ค่ะ/ครับ/คะ/นะ · ไม่ใช้ "!" · ปุ่มยืนยันไม่ใช้ "ตกลง" ลอยๆ · คำถามเกริ่น "ต้องการ…หรือไม่" ตัดทิ้ง · ตัวตรวจ <code>wording:check</code> จับ 9 รูปแบบนี้ในโค้ดเว็บ</p>
+    <p class="note">กติกาเบื้องหลัง: ไม่เรียกผู้ใช้ว่า "คุณ" (ข้อยกเว้นเดียว: หัวข้อป๊อปอัปออกโดยไม่บันทึก) · ไม่ลงท้าย ค่ะ/ครับ/คะ/นะ · ไม่ใช้ "!" · ปุ่มยืนยันไม่ใช้ "ตกลง" ลอยๆ · คำถามเกริ่น "ต้องการ…หรือไม่" ตัดทิ้ง · ตัวตรวจ <code>wording:check</code> จับคำต้องห้ามในคลังคำ + pattern 7 ข้อในโค้ดเว็บ</p>
 
     <h3>เขียนให้ใครอ่าน (persona ผู้อ่าน)</h3>
     <div class="grid4">
@@ -211,18 +261,405 @@
     <p class="note"><b>ผู้อ่านไม่ใช่ผู้รับบริการ</b> ปลั๊กอินนี้เขียนข้อความบนหน้าจอเจ้าหน้าที่ (PHCIS เว็บ) ข้อความบน Kiosk และ Mobile มีผู้อ่านเป็นประชาชน ยังไม่ได้ครอบคลุม</p>
   </section>
 
-  <!-- A -->
-  <section class="sec" id="build">
+  <!-- กติกาฉบับเต็ม -->
+  <section class="sec" id="rules-full" data-g="rule">
     <div class="sec-head">
-      <h2>A · ปลั๊กอินถูกสร้างยังไง</h2>
+      <h2>กติกา UX writing</h2>
+      <p>ตรงกับ <a href="https://github.com/namonlims/bma.health/blob/main/.claude/rules/ux-writing.md" target="_blank" rel="noopener"><code>.claude/rules/ux-writing.md</code></a> ฉบับ 30 พ.ย. 69 · กดหัวข้อเพื่อกางทีละหัวข้อ · ตัวอย่างผิด → ถูก ดูข้อ 3.15</p>
+    </div>
+    <div class="rules">
+
+      <details class="rule" name="uxw" open>
+        <summary><span class="no-pill">1</span><span class="t"><b>น้ำเสียง (ไม่มีเพศ)</b><small>ไม่ลงท้าย · ไม่ใช้สรรพนาม · ไม่เรียก "คุณ"</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <div class="grp"><h4>ห้าม</h4>
+            <ul>
+              <li>ครับ · ค่ะ · คะ · นะคะ · นะครับ · ดิฉัน · ผม · ฉัน · หนู · พี่/น้อง (เมื่อเรียกคน)</li>
+              <li>"!" · คำถามเกริ่น "ต้องการ…หรือไม่?" · วรรคก่อน "?" · "?" กลางประโยค</li>
+              <li>เรียกผู้ใช้ว่า "คุณ" ในข้อความใหม่ · โทษผู้ใช้</li>
+            </ul>
+          </div>
+          <div class="grp"><h4>ใช้</h4>
+            <ul>
+              <li>ขึ้นต้นด้วยกริยา/คำนาม · เรียกคนด้วยบทบาท (แพทย์ · พยาบาล · เภสัชกร · ผู้รับบริการ)</li>
+              <li>คำถามยืนยันอยู่ที่ <b>หัวข้อ</b> ("ลบเบอร์โทรศัพท์?") · <b>คำอธิบาย</b> บอกผลที่ตามมาเป็นประโยคเต็ม</li>
+              <li>"คุณต้องการลบ X" → หัวข้อ "ลบ X?" + คำอธิบาย "X จะถูกลบออกจาก…"</li>
+            </ul>
+          </div>
+          <div class="grp"><h4>ข้อยกเว้น</h4>
+            <dl class="kv">
+              <dt>"คุณ"</dt><dd>หัวข้อป๊อปอัปออกโดยไม่บันทึกเท่านั้น: <b>"คุณต้องการออกโดยไม่บันทึก?"</b></dd>
+              <dt>คำพูดที่ยกมา</dt><dd>แชท mock · สคริปต์ที่พยาบาลพูด · คู่มือ DSPM/DAIM · ข้อความ TOR = คงต้นฉบับ</dd>
+            </dl>
+          </div>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">2</span><span class="t"><b>กติกากลาง</b><small>คำเดียว = ความหมายเดียวทั้งระบบ</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <dl class="kv">
+            <dt>คำ</dt><dd>ป้ายสั้นสุดที่ยังชัด · ภาษาไทยก่อน อังกฤษเทคนิคในวงเล็บ <code>Pre-order (คำสั่งล่วงหน้า)</code></dd>
+            <dt>ตัวย่อ</dt><dd>อยู่ใน glossary ใช้อังกฤษได้ (HN · PIN · ESI · Lab)</dd>
+            <dt>ตัวเลข · หน่วย</dt><dd>ตัวเลขอารบิก · คอมมาหลักพัน · เว้นวรรคก่อนหน่วย <code>500 มก.</code> <code>1,200 บาท</code> · วันที่ พ.ศ. ตามหน้า</dd>
+            <dt>คั่นรายการ</dt><dd><code> · </code> · เว้นวรรคก่อน "หรือ" · 1 ข้อความ = 1 ใจความ</dd>
+            <dt>ชื่อที่ผู้ใช้ตั้ง</dt><dd>ใส่ "…" ในสถานะ/toast <code>ลบ "ชื่อ" แล้ว</code></dd>
+            <dt>"กรุณา…"</dt><dd>เขียนใหม่ใช้ "ระบุ…" / "เลือก…" ตรง ๆ · ของเดิมไม่ไล่แก้</dd>
+          </dl>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">3.1</span><span class="t"><b>ปุ่ม</b><small>กริยา + กรรม · ปุ่มหลักขวาสุด</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>แบบ</th><th>รูปแบบ</th><th>ตัวอย่าง</th><th>ห้าม</th></tr></thead>
+            <tbody>
+              <tr><td>ปุ่มหลัก (Fill)</td><td>กริยา + กรรม · ≤ ~12 ตัวอักษรไทย · ที่ 390px ห้ามถูกตัด "…"</td><td>บันทึก · ส่งไปยังห้องยา · พิมพ์ใบนัด</td><td class="x">"ตกลง" ลอย ๆ · ประโยค · "คลิกที่นี่"</td></tr>
+              <tr><td>ยกเลิก</td><td>ยกเลิก · "ปิด" เฉพาะป๊อปอัปแจ้งผล</td><td>ยกเลิก</td><td class="x">ปน "ปิด"/"กลับ" ในป๊อปอัปที่มีปุ่มบันทึก</td></tr>
+              <tr><td>ปุ่มแย้ง</td><td>กริยาตรงข้ามบอกชัด</td><td>ไม่ยกเลิก · ไม่ลบ · กลับไปกรอกต่อ · กลับไปแก้ไขต่อ</td><td class="x">"ไม่" / "No" ลอย ๆ</td></tr>
+              <tr><td>ทำลาย (แดง)</td><td>กริยา + กรรมที่ลบ</td><td>ลบรายการยา · ลบแบบร่าง</td><td class="x">"ยืนยัน" ลอย ๆ</td></tr>
+              <tr><td>เปิดป๊อปอัป</td><td>ใส่ "…" ท้ายเมื่อต้องเลือก/กรอกก่อนเกิดผล</td><td>เพิ่มรายการ · ส่งต่อ…</td><td class="x">"เพิ่ม" เฉย ๆ เมื่อมีหลายชนิด</td></tr>
+              <tr><td>ต้องมีเหตุผล</td><td>disabled จนกรอก + tooltip "ต้อง…ก่อน"</td><td>ต้องระบุเหตุผลก่อนยืนยัน</td><td class="x">กดได้แล้วค่อยฟ้อง error</td></tr>
+              <tr><td>รับทราบ</td><td>รับทราบ (ในกระบวนการ) · เข้าใจแล้ว (ให้ความรู้)</td><td>รับทราบ</td><td class="x">"ตกลง" ปน "รับทราบ" ในหน้าเดียว</td></tr>
+              <tr><td>ในตาราง</td><td>icon + tooltip + aria-label หรือ ⋮</td><td>—</td><td class="x">ปุ่มข้อความ 2 ปุ่มในเซลล์เดียว</td></tr>
+            </tbody>
+          </table></div>
+          <p class="note">ลำดับ: ปุ่มหลักขวาสุด · ยกเลิก/ย้อนกลับซ้าย · Fill 1 ปุ่มต่อพื้นที่ · ลบ = "ลบ" + ชนิด ("ลบรายการยา")</p>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">3.2</span><span class="t"><b>ป๊อปอัป</b><small>หัวข้อ → คำอธิบายผลที่ตามมา → ปุ่มกริยาจริง</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>ส่วน</th><th>รูปแบบ</th><th>ตัวอย่าง</th></tr></thead>
+            <tbody>
+              <tr><td>หัวข้อ</td><td>ฟอร์ม = คำนาม/กริยา+กรรม · ขอยืนยัน = "…?"</td><td>เพิ่มรายการสั่งการรักษา · ลบรายการนี้?</td></tr>
+              <tr><td>คำอธิบาย</td><td>1 บรรทัด บอกผลที่ตามมา ไม่ซ้ำหัวข้อ</td><td>รายการยานี้จะถูกลบออกจากใบสั่งยา</td></tr>
+              <tr><td>เนื้อหา</td><td>หัวกลุ่ม → label/value · ช่องบังคับมี *</td><td>—</td></tr>
+              <tr><td>ยืนยันทั่วไป</td><td>"&lt;กริยา&gt;&lt;สิ่งนั้น&gt;?" · ปุ่ม Fill = กริยาจริง</td><td>ทำสำเนาแคมเปญนี้?</td></tr>
+              <tr><td>ยืนยันทำลาย</td><td>"ลบ[สิ่งนั้น]?" · "[สิ่งนั้น]จะถูกลบออกจาก…" · ย้อนไม่ได้ต่อท้าย "ย้อนกลับไม่ได้" · ปุ่มแดง · กระทบข้อมูลผู้รับบริการ = เลือกเหตุผล</td><td>ยานี้จะถูกลบออกจากประวัติแพ้ยาของผู้ป่วย</td></tr>
+              <tr><td>ออกโดยไม่บันทึก</td><td>"คุณต้องการออกโดยไม่บันทึก?" · ปุ่ม กลับไปกรอกต่อ / ออกโดยไม่บันทึก · มีร่าง = + บันทึกร่างแล้วออก</td><td>ปิดโดยยังไม่บันทึก? · สลับแท็บโดยยังไม่บันทึก?</td></tr>
+              <tr><td>แจ้งผล</td><td>ปุ่ม "ปิด" ปุ่มเดียว</td><td>ส่งคำขอแล้ว → ปิด</td></tr>
+              <tr><td>ป๊อปอัปซ้อน</td><td>‹ ย้อนกลับ ที่หัว · ไม่ซ้ำปุ่ม "กลับ" ที่ท้าย</td><td>—</td></tr>
+            </tbody>
+          </table></div>
+          <p class="note">ห้าม: หัวข้อเป็นประโยคยาว · "กรุณา" ในหัวข้อ · ปุ่ม "ตกลง" เมื่อมีทางเลือกอื่น</p>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">3.3</span><span class="t"><b>แท็บ · ตาราง · ฟอร์ม</b><small>ป้ายเป็นคำนามสั้น ไม่มี ":"</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <div class="grp"><h4>แท็บ · ตัวกรองสถานะ</h4>
+            <ul>
+              <li>คำนาม/วลีสถานะ ≤ 2–3 คำ · ไม่มี "ดู…" · "ทั้งหมด" มาก่อนเสมอ</li>
+              <li>เรียง รอ… → กำลัง… → …แล้ว · ตัวเลขเป็น badge ท้ายป้าย</li>
+              <li>แท็บเดียวกันหลายหน้า = คำเดียวกัน · ยาวให้ย่อด้วยคำ + tooltip ไม่ตัด "…"</li>
+            </ul>
+          </div>
+          <div class="grp"><h4>ตาราง</h4>
+            <ul>
+              <li>หัวคอลัมน์ = คำนาม 1–2 คำ · หน่วยในวงเล็บ <code>น้ำหนัก (กก.)</code></li>
+              <li>คอลัมน์ปุ่มชื่อ <b>"การดำเนินการ"</b> ชื่อเดียว</li>
+              <li>เซลล์ว่าง = "—" · สถานะ = Badge · ตัวเลขชิดขวา</li>
+            </ul>
+          </div>
+          <div class="grp"><h4>ฟอร์ม · ช่อง</h4>
+            <dl class="kv">
+              <dt>Label</dt><dd>คำนาม · ไม่มี ":" · * มาจาก prop <code>required</code></dd>
+              <dt>Placeholder</dt><dd><code>เช่น &lt;ตัวอย่างจริง&gt;</code> · <code>ค้นหา&lt;สิ่งที่ค้น&gt;</code> · <code>เลือก&lt;สิ่งนั้น&gt;</code> · <code>ระบุเหตุผล</code></dd>
+              <dt>Helper</dt><dd>1 บรรทัด บอกรูปแบบ/ข้อจำกัด ไม่ซ้ำ label</dd>
+              <dt>Error ใต้ช่อง</dt><dd>สิ่งที่ต้องแก้ ไม่พูดว่า "ผิด" <code>ระบุวันที่ตรวจ</code> · <code>เลือกเขต</code></dd>
+            </dl>
+          </div>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">3.6</span><span class="t"><b>สถานะว่าง · ค้นหาไม่พบ</b><small>ยังไม่มี · ไม่มี · ไม่พบ ใช้ตามสถานการณ์จริง</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>สถานการณ์</th><th>หัวข้อ</th><th>คำแนะนำ</th><th>ปุ่ม</th></tr></thead>
+            <tbody>
+              <tr><td>ค้น/กรองแล้วไม่เจอ</td><td>ไม่พบ&lt;สิ่งนั้น&gt;ที่ตรงกับคำค้นหรือตัวกรอง</td><td>ลองเปลี่ยนคำค้นหรือล้างตัวกรอง</td><td>ล้างตัวกรอง</td></tr>
+              <tr><td>ยังไม่เคยมีข้อมูล</td><td>ยังไม่มี&lt;สิ่งนั้น&gt;</td><td>ข้อมูลมาจากไหน / เพิ่มได้ที่ไหน</td><td>ปุ่มสร้าง (มีสิทธิ์)</td></tr>
+              <tr><td>ต้องเลือกก่อน</td><td>เลือก&lt;สิ่งนั้น&gt;เพื่อดู…</td><td>—</td><td>—</td></tr>
+              <tr><td>ช่วงเวลาว่าง</td><td>ไม่มี&lt;สิ่งนั้น&gt;ในช่วงที่เลือก</td><td>ลองเปลี่ยนช่วงเวลา</td><td>—</td></tr>
+              <tr><td>ผลตรวจไม่เจอ</td><td>ไม่พบ&lt;ผลนั้น&gt;</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table></div>
+          <ul>
+            <li>มีคำค้น/ตัวกรองอยู่ → "ไม่พบ…" เสมอ ห้ามขึ้น "ยังไม่มี…"</li>
+            <li>ระบุสิ่งนั้นเสมอ ไม่ใช่ "รายการ" / "ข้อมูล" ลอย ๆ</li>
+            <li>หัวข้อกับคำแนะนำแยกบรรทัด ห้ามต่อด้วย " — " · คำแนะนำ ≤ 1 บรรทัด</li>
+            <li>ไม่ใส่คำค้นของผู้ใช้ · ไม่ใส่จำนวนทั้งหมดในทะเบียน</li>
+            <li>อยู่บนพื้นขาวเสมอ (<code>EmptyState</code> อยู่ในการ์ดขาว)</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">3.7</span><span class="t"><b>Error · toast · สถานะ · Loading</b><small>อะไรผิด — ทำอย่างไรต่อ · …แล้ว</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <div class="grp"><h4>Error</h4>
+            <dl class="kv">
+              <dt>ใต้ช่อง</dt><dd>สิ่งที่ต้องทำอย่างเดียว <code>ระบุวันที่ตรวจ</code></dd>
+              <dt>ระดับฟอร์ม/ระบบ</dt><dd><code>บันทึกไม่ได้ — ระบุเหตุผล</code> · <code>ส่งไม่สำเร็จ — ลองใหม่อีกครั้ง</code></dd>
+              <dt>เครือข่าย</dt><dd><code>เชื่อมต่อไม่ได้ — ลองใหม่ หรือติดต่อเจ้าหน้าที่</code> + ปุ่ม ลองใหม่</dd>
+              <dt>ข้อมูลซ้ำ</dt><dd><code>&lt;สิ่งนั้น&gt;นี้มีอยู่แล้ว — ตรวจสอบ…</code></dd>
+              <dt>ไม่มีสิทธิ์</dt><dd><code>ไม่มีสิทธิ์&lt;ทำสิ่งนั้น&gt; — ติดต่อผู้ดูแลระบบ</code></dd>
+            </dl>
+          </div>
+          <div class="grp"><h4>ความสำเร็จ · toast</h4>
+            <ul>
+              <li><b>&lt;สิ่งที่สำเร็จ&gt;แล้ว</b> [· บริบท 1 อย่าง] · "สำเร็จ" เฉพาะเชื่อมต่อ/ซิงก์</li>
+              <li><code>บันทึกแล้ว · HN 67-00001</code> · <code>ส่งต่อแล้ว · รอปลายทางรับเรื่อง</code> · <code>…แล้ว · ไปห้องการเงินต่อ</code></li>
+            </ul>
+          </div>
+          <div class="grp"><h4>สถานะ (Badge · ชิป)</h4>
+            <ul>
+              <li>รอ… → กำลัง… → …แล้ว · ผลลบ = ไม่… / …ไม่ได้ · ยกเลิก = ยกเลิกแล้ว</li>
+              <li>1 badge = 1 สถานะ ≤ 2–3 คำ · สีตามความหมาย</li>
+            </ul>
+          </div>
+          <div class="grp"><h4>Loading</h4>
+            <ul>
+              <li><code>กำลังโหลด…</code> · <code>กำลังบันทึก…</code> · ปุ่มระหว่างทำ = ข้อความเดิม + spinner + disabled</li>
+              <li>ห้ามใช้ "กำลังตรวจ/กำลังรักษา" เป็นข้อความโหลด</li>
+            </ul>
+          </div>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">3.11</span><span class="t"><b>Tooltip · เมนู · แจ้งเตือน · Figma</b><small>หัวข้อ → สรุป 1 บรรทัด → กลุ่ม</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <dl class="kv">
+            <dt>Tooltip</dt><dd>หัวข้อ → สรุป 1 บรรทัด → กลุ่ม → label/value · สีขาว · ปุ่มกดไม่ได้บอก "ต้อง…ก่อน…"</dd>
+            <dt>เมนู · หัวหน้า</dt><dd>คำนามเดียวกันทั้งเมนูข้าง · breadcrumb · หัวหน้า · ไม่ใส่ "ดู…"</dd>
+            <dt>แจ้งเตือน</dt><dd>หัวข้อ = เหตุการณ์ · บรรทัดสอง = ใคร/อะไร · ปุ่ม รับทราบ · เปิดดู</dd>
+            <dt>Alert เตือน</dt><dd><code>ผู้รับบริการแพ้ยา Penicillin — ตรวจก่อนสั่งยา</code></dd>
+            <dt>Figma</dt><dd>ปลั๊กอิน PHCIS · UX writing ใช้กติกานี้ (รายละเอียดท้ายหน้า)</dd>
+          </dl>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">3.15</span><span class="t"><b>Do / Don't</b><small>ตัวอย่างคู่ 42 คู่ · ผิด → ถูก · ใช้ร่วมกันทั้งทีม</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <div class="grp"><h4>น้ำเสียง</h4>
+            <div class="tbl-wrap"><table class="dd">
+              <thead><tr><th><span class="ms">cancel</span>Don't</th><th><span class="ms">check_circle</span>Do</th><th>เพราะ</th></tr></thead>
+              <tbody>
+                <tr><td class="x">บันทึกข้อมูลเรียบร้อยแล้วค่ะ</td><td class="ok">บันทึกแล้ว</td><td>ไม่มีคำลงท้าย · สั้น</td></tr>
+                <tr><td class="x">คุณต้องการลบรายการนี้หรือไม่?</td><td class="ok">ลบรายการยา?</td><td>ไม่ถามเกริ่น · ไม่เรียก "คุณ"</td></tr>
+                <tr><td class="x">บันทึกแล้ว!</td><td class="ok">บันทึกแล้ว</td><td>ไม่ใช้ "!"</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="grp"><h4>ปุ่ม</h4>
+            <div class="tbl-wrap"><table class="dd">
+              <thead><tr><th><span class="ms">cancel</span>Don't</th><th><span class="ms">check_circle</span>Do</th><th>เพราะ</th></tr></thead>
+              <tbody>
+                <tr><td class="x">ตกลง</td><td class="ok">บันทึก · ส่งไปยังห้องยา</td><td>กริยา + กรรมบอกผล</td></tr>
+                <tr><td class="x">คลิกที่นี่เพื่อพิมพ์</td><td class="ok">พิมพ์ใบนัด</td><td>ไม่บอกวิธีกด</td></tr>
+                <tr><td class="x">ไม่</td><td class="ok">ไม่ลบ · กลับไปแก้ไขต่อ</td><td>ปุ่มแย้งบอกผลชัด</td></tr>
+                <tr><td class="x">ยืนยัน (ปุ่มลบสีแดง)</td><td class="ok">ลบแบบร่าง</td><td>ปุ่มทำลายบอกสิ่งที่ลบ</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="grp"><h4>ป๊อปอัป · ฟอร์ม</h4>
+            <div class="tbl-wrap"><table class="dd">
+              <thead><tr><th><span class="ms">cancel</span>Don't</th><th><span class="ms">check_circle</span>Do</th><th>เพราะ</th></tr></thead>
+              <tbody>
+                <tr><td class="x">กรุณายืนยันการลบเบอร์โทรศัพท์ของผู้รับบริการรายนี้</td><td class="ok">ลบเบอร์โทรศัพท์?</td><td>หัวข้อสั้น · คำถามอยู่ที่หัวข้อ</td></tr>
+                <tr><td class="x">คำอธิบาย: ลบเบอร์โทรศัพท์</td><td class="ok">คำอธิบาย: เบอร์นี้จะถูกลบออกจากประวัติผู้รับบริการ</td><td>บอกผลที่ตามมา ไม่ซ้ำหัวข้อ</td></tr>
+                <tr><td class="x">ลบ ?</td><td class="ok">ลบ?</td><td>ไม่เว้นวรรคก่อน "?"</td></tr>
+                <tr><td class="x">หัวกลุ่ม: กรุณากรอกข้อมูลที่อยู่ให้ครบถ้วน</td><td class="ok">ที่อยู่</td><td>หัวกลุ่มเป็นคำนาม</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="grp"><h4>สถานะว่าง</h4>
+            <div class="tbl-wrap"><table class="dd">
+              <thead><tr><th><span class="ms">cancel</span>Don't</th><th><span class="ms">check_circle</span>Do</th><th>เพราะ</th></tr></thead>
+              <tbody>
+                <tr><td class="x">ยังไม่มีรายการ (มีคำค้นอยู่)</td><td class="ok">ไม่พบผู้รับบริการที่ตรงกับคำค้นหรือตัวกรอง · บรรทัดสอง: ลองเปลี่ยนคำค้นหรือล้างตัวกรอง</td><td>ค้นแล้วไม่เจอ = "ไม่พบ"</td></tr>
+                <tr><td class="x">ไม่พบข้อมูล</td><td class="ok">ยังไม่มีนัดหมายวันนี้</td><td>ระบุสิ่งนั้น · ใช้คำตามสถานการณ์</td></tr>
+                <tr><td class="x">ไม่พบผู้รับบริการ — ลองค้นหาใหม่</td><td class="ok">หัวข้อ + คำแนะนำแยก 2 บรรทัด</td><td>ห้ามต่อด้วย "—"</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="grp"><h4>Error</h4>
+            <div class="tbl-wrap"><table class="dd">
+              <thead><tr><th><span class="ms">cancel</span>Don't</th><th><span class="ms">check_circle</span>Do</th><th>เพราะ</th></tr></thead>
+              <tbody>
+                <tr><td class="x">กรุณากรอกวันที่ตรวจ · ช่องนี้จำเป็นต้องกรอก</td><td class="ok">ระบุวันที่ตรวจ</td><td>ใต้ช่อง: บอกสิ่งที่ต้องทำอย่างเดียว</td></tr>
+                <tr><td class="x">คุณกรอกเลขบัตรผิด</td><td class="ok">รูปแบบไม่ถูกต้อง ใช้ 13 หลัก</td><td>ไม่โทษผู้ใช้ · บอกรูปแบบที่ถูก</td></tr>
+                <tr><td class="x">เกิดข้อผิดพลาด</td><td class="ok">บันทึกไม่ได้ — ลองใหม่อีกครั้ง</td><td>อะไรผิด — ทำอย่างไรต่อ</td></tr>
+                <tr><td class="x">Error 500 · Network Error</td><td class="ok">เชื่อมต่อไม่ได้ — ลองใหม่ หรือติดต่อเจ้าหน้าที่ + ปุ่ม "ลองใหม่"</td><td>ไม่ใช้รหัสเทคนิคล้วน</td></tr>
+                <tr><td class="x">บันทึกไม่สำเร็จ!</td><td class="ok">บันทึกไม่สำเร็จ — ลองใหม่อีกครั้ง</td><td>ไม่ใช้ "!" · บอกทางไปต่อ</td></tr>
+                <tr><td class="x">บันทึกไม่ได้ เนื่องจากไม่ได้ระบุเหตุผล กรุณาระบุเหตุผลแล้วกดบันทึกอีกครั้ง</td><td class="ok">บันทึกไม่ได้ — ระบุเหตุผล</td><td>1 บรรทัด</td></tr>
+                <tr><td class="x">Duplicate HN · ข้อมูลซ้ำ</td><td class="ok">HN นี้มีอยู่แล้ว — ตรวจสอบเลขบัตรประชาชน</td><td>บอกสิ่งที่ซ้ำ + สิ่งที่ต้องตรวจ</td></tr>
+                <tr><td class="x">Access denied · คุณไม่มีสิทธิ์</td><td class="ok">ไม่มีสิทธิ์ยกเลิกใบสั่งยา — ติดต่อผู้ดูแลระบบ</td><td>บอกสิทธิ์ที่ขาด + ติดต่อใคร</td></tr>
+                <tr><td class="x">ปุ่มกดได้ แล้วขึ้น "ยังไม่ระบุเหตุผล"</td><td class="ok">ปุ่ม disabled + tooltip "ต้องระบุเหตุผลก่อนยืนยัน"</td><td>กันก่อนกด ไม่ฟ้องหลังกด</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="grp"><h4>toast · สถานะ · Loading</h4>
+            <div class="tbl-wrap"><table class="dd">
+              <thead><tr><th><span class="ms">cancel</span>Don't</th><th><span class="ms">check_circle</span>Do</th><th>เพราะ</th></tr></thead>
+              <tbody>
+                <tr><td class="x">บันทึกข้อมูลสำเร็จ</td><td class="ok">บันทึกแล้ว · HN 67-00001</td><td>"…แล้ว" + บริบท 1 อย่าง</td></tr>
+                <tr><td class="x">ดำเนินการเรียบร้อย</td><td class="ok">ส่งต่อแล้ว · รอปลายทางรับเรื่อง</td><td>บอกขั้นต่อ</td></tr>
+                <tr><td class="x">ผู้ป่วยกำลังรอพบแพทย์อยู่</td><td class="ok">รอพบแพทย์</td><td>badge ≤ 2–3 คำ</td></tr>
+                <tr><td class="x">กำลังตรวจ…</td><td class="ok">กำลังโหลด…</td><td>"กำลังตรวจ" = สถานะผู้รับบริการ</td></tr>
+                <tr><td class="x">ปุ่มเปลี่ยนเป็น "กรุณารอสักครู่"</td><td class="ok">ปุ่มเดิม + spinner + disabled</td><td>ไม่เปลี่ยนข้อความปุ่ม</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="grp"><h4>เมนู · Alert</h4>
+            <div class="tbl-wrap"><table class="dd">
+              <thead><tr><th><span class="ms">cancel</span>Don't</th><th><span class="ms">check_circle</span>Do</th><th>เพราะ</th></tr></thead>
+              <tbody>
+                <tr><td class="x">ดูรายการนัดหมาย</td><td class="ok">นัดหมาย</td><td>ชื่อหน้าเป็นคำนาม</td></tr>
+                <tr><td class="x">ระวัง!! ผู้ป่วยแพ้ยา</td><td class="ok">ผู้รับบริการแพ้ยา Penicillin — ตรวจก่อนสั่งยา</td><td>ความเสี่ยง — ควรทำอะไร</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="grp"><h4>Placeholder</h4>
+            <div class="tbl-wrap"><table class="dd">
+              <thead><tr><th><span class="ms">cancel</span>Don't</th><th><span class="ms">check_circle</span>Do</th><th>เพราะ</th></tr></thead>
+              <tbody>
+                <tr><td class="x">-- กรุณาเลือก --</td><td class="ok">เลือกเขต</td><td>บอกว่าเลือกอะไร</td></tr>
+                <tr><td class="x">placeholder "ชื่อ-นามสกุล" ไม่มี label</td><td class="ok">label "ชื่อ-นามสกุล" + placeholder "เช่น สมชาย ใจดี"</td><td>placeholder หายเมื่อพิมพ์</td></tr>
+                <tr><td class="x">ค้นหา...</td><td class="ok">ค้นหา HN · ชื่อ · เลขบัตรประชาชน</td><td>บอกว่าค้นอะไรได้</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="grp"><h4>วันที่ · เวลา · ตัวเลข</h4>
+            <div class="tbl-wrap"><table class="dd">
+              <thead><tr><th><span class="ms">cancel</span>Don't</th><th><span class="ms">check_circle</span>Do</th><th>เพราะ</th></tr></thead>
+              <tbody>
+                <tr><td class="x">30/11/2569 (บนจอ)</td><td class="ok">30 พ.ย. 69</td><td>รูปแบบเดียวทั้งระบบ</td></tr>
+                <tr><td class="x">2:30 PM</td><td class="ok">14:30 น.</td><td>24 ชม. · มี "น." ในประโยค</td></tr>
+                <tr><td class="x">1200 บาท</td><td class="ok">1,200.00 บาท</td><td>คอมมาหลักพัน · ทศนิยม 2 ตำแหน่ง</td></tr>
+                <tr><td class="x">ค่าที่ไม่มีแสดง 0</td><td class="ok">—</td><td>0 คือค่าจริง</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="grp"><h4>aria-label · alt</h4>
+            <div class="tbl-wrap"><table class="dd">
+              <thead><tr><th><span class="ms">cancel</span>Don't</th><th><span class="ms">check_circle</span>Do</th><th>เพราะ</th></tr></thead>
+              <tbody>
+                <tr><td class="x">aria-label "increment"</td><td class="ok">aria-label "เพิ่มจำนวน"</td><td>ภาษาไทยตามคลังคำ</td></tr>
+                <tr><td class="x">aria-label "ปุ่มลบ" ทุกแถว</td><td class="ok">aria-label "ลบ พาราเซตามอล 500 มก."</td><td>แยกแต่ละแถวได้</td></tr>
+                <tr><td class="x">alt="รูปภาพ"</td><td class="ok">alt="ตราสัญลักษณ์สำนักอนามัย"</td><td>บอกเนื้อหา</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+          <div class="grp"><h4>เอกสารพิมพ์</h4>
+            <div class="tbl-wrap"><table class="dd">
+              <thead><tr><th><span class="ms">cancel</span>Don't</th><th><span class="ms">check_circle</span>Do</th><th>เพราะ</th></tr></thead>
+              <tbody>
+                <tr><td class="x">แก้ชื่อช่องในใบส่งตัวของลูกค้าให้ "อ่านง่ายขึ้น"</td><td class="ok">ชื่อช่องตามไฟล์ฟอร์มลูกค้าทุกคำ</td><td>มีฟอร์มลูกค้า = ยึดฟอร์ม</td></tr>
+                <tr><td class="x">นัดวันที่ 30 พ.ย. 69 (บนเอกสาร ไม่มีฟอร์มลูกค้า)</td><td class="ok">30 พฤศจิกายน 2569</td><td>เอกสารใช้วันที่เต็ม</td></tr>
+              </tbody>
+            </table></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">3.16</span><span class="t"><b>Placeholder</b><small>ตัวอย่าง/คำสั่งสั้น ไม่ใช่ชื่อช่อง</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <dl class="kv">
+            <dt>หลัก</dt><dd>placeholder = ตัวอย่างหรือคำสั่งสั้น ไม่ใช่ชื่อช่อง · ชื่อช่องอยู่ที่ label เสมอ (placeholder หายเมื่อพิมพ์)</dd>
+            <dt>dropdown</dt><dd><code>เลือก&lt;สิ่งนั้น&gt;</code> เช่น <code>เลือกเขต</code> · <code>เลือกเหตุผล</code> · ห้าม "เลือก" ลอย ๆ / "-- กรุณาเลือก --"</dd>
+            <dt>ช่องพิมพ์</dt><dd><code>ระบุ&lt;สิ่งนั้น&gt;</code> หรือตัวอย่างรูปแบบ <code>เช่น 081-234-5678</code> · ห้าม "ระบุ" ลอย ๆ</dd>
+            <dt>ช่องค้นหา</dt><dd><code>ค้นหา &lt;สิ่งที่ค้นได้ คั่นด้วย ·&gt;</code> เช่น <code>ค้นหา HN · ชื่อ · เลขบัตรประชาชน</code> · ห้าม "ค้นหา..." ลอย ๆ</dd>
+            <dt>วันที่ · เวลา</dt><dd><code>วว/ดด/ปปปป</code> · <code>--:--</code> (ค่าเดิมของ DatePicker / TimePicker) · ปุ่มเลือก = <code>เลือกวันที่</code></dd>
+            <dt>ห้าม</dt><dd>"กรุณา…" · เงื่อนไขสำคัญใน placeholder (ใส่ helper text ใต้ช่อง) · ค่าที่ดูเหมือนค่าจริง เช่น "0.00" ในช่องที่ต้องกรอก → <code>เช่น 1,200</code></dd>
+          </dl>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">3.17</span><span class="t"><b>วันที่ · เวลา · ตัวเลข</b><small>30 พ.ย. 69 · 14:30 น. · 1,200.00 บาท</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <dl class="kv">
+            <dt>วันที่บนจอ</dt><dd><code>30 พ.ย. 69</code> (เดือนย่อ + ปี พ.ศ. 2 หลัก) · มีวันเมื่อจำเป็น <code>จ. 30 พ.ย. 69</code></dd>
+            <dt>ช่วงวันที่</dt><dd><code>1–30 พ.ย. 69</code> · ข้ามเดือน <code>28 พ.ย. – 5 ธ.ค. 69</code> (ขีด –)</dd>
+            <dt>เวลา</dt><dd>ในประโยค/toast <code>14:30 น.</code> · ในคอลัมน์ตาราง <code>14:30</code> (หัวคอลัมน์บอก "เวลา") · 24 ชม. · ช่วง <code>08:00–12:00 น.</code></dd>
+            <dt>วันเวลา</dt><dd><code>30 พ.ย. 69 · 14:30 น.</code></dd>
+            <dt>เวลาสัมพัทธ์</dt><dd>แจ้งเตือน/อัปเดต: <code>เมื่อสักครู่</code> · <code>5 นาทีที่แล้ว</code> · เกิน 1 วัน = วันที่</dd>
+            <dt>อายุ · ระยะเวลา</dt><dd><code>35 ปี</code> · เด็ก &lt; 5 ปี <code>2 ปี 3 เดือน</code> · ทารก &lt; 1 เดือน <code>12 วัน</code> · <code>รอ 25 นาที</code> · <code>1 ชม. 20 นาที</code></dd>
+            <dt>ตัวเลข</dt><dd>อารบิก · คอมมาหลักพัน <code>1,200</code> · เงิน <code>1,200.00 บาท</code> ชิดขวาในตาราง · หน่วยเว้นวรรค <code>500 มก.</code> · ร้อยละ <code>12.5%</code></dd>
+            <dt>ไม่มีค่า</dt><dd><code>—</code> (ไม่ใช่ 0 / ว่าง / "-")</dd>
+            <dt>เอกสารพิมพ์</dt><dd>วันที่เต็มตาม 3.19</dd>
+          </dl>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">3.18</span><span class="t"><b>aria-label · alt</b><small>ข้อความสำหรับโปรแกรมอ่านหน้าจอ</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <dl class="kv">
+            <dt>ปุ่มไอคอน</dt><dd>aria-label = ป้ายที่ปุ่มจะมีถ้าเป็นข้อความ: กริยา + กรรม <code>ลบรายการยา</code> · <code>ปิดการแจ้งเตือน</code> · tooltip ใช้คำเดียวกัน</dd>
+            <dt>ในแถวตาราง</dt><dd>ใส่ชื่อสิ่งนั้นเพื่อแยกแถว <code>ลบ ${ชื่อ}</code> · <code>แก้ไข ${ชื่อ}</code></dd>
+            <dt>ภาษา</dt><dd>ไทยตามคลังคำ · ห้ามอังกฤษ/ชื่อโค้ด (<code>increment</code> → <code>เพิ่มจำนวน</code>) · ไม่ขึ้นต้นด้วย "ปุ่ม" (โปรแกรมอ่านบอกว่าเป็นปุ่มอยู่แล้ว)</dd>
+            <dt>alt รูปที่มีความหมาย</dt><dd>บอกเนื้อหา <code>ตราสัญลักษณ์สำนักอนามัย</code> · <code>ลายมือชื่อแพทย์</code> · ห้าม "รูปภาพ" / ชื่อไฟล์</dd>
+            <dt>alt รูปตกแต่ง</dt><dd>ภาพประกอบ empty state · ไอคอนข้างข้อความ = <code>alt=""</code> / <code>aria-hidden</code></dd>
+            <dt>สถานะ</dt><dd>สถานะที่บอกด้วยสี/ไอคอนอย่างเดียว ต้องมีข้อความหรือ aria-label บอกสถานะ</dd>
+          </dl>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">3.19</span><span class="t"><b>เอกสารพิมพ์</b><small>ใบนัด · ใบส่งตัว · ใบเสร็จ · PDF · ยึดฟอร์มลูกค้าก่อน</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <dl class="kv">
+            <dt>มีไฟล์ฟอร์มจากลูกค้า</dt><dd>ยึดฟอร์มนั้นทุกอย่าง: ชื่อเอกสาร · ชื่อช่อง · ลำดับช่อง · ข้อความรับรอง · รูปแบบวันที่ แม้ไม่ตรงกติกานี้ · ไฟล์อยู่ <code>public/documents/&lt;module&gt;/</code> + <code>docs/reference/&lt;module&gt;/</code> · ข้อสงสัยจดใน README ไม่แก้เอง</dd>
+            <dt>ไม่มีฟอร์มลูกค้า</dt><dd>ใช้ข้อด้านล่าง</dd>
+            <dt>วันที่บนเอกสาร</dt><dd>เต็ม <code>30 พฤศจิกายน 2569</code> · เวลา <code>14:30 น.</code></dd>
+            <dt>ผู้อ่าน</dt><dd>อาจเป็นผู้รับบริการหรือหน่วยงานอื่น: ตัวย่อภายในเขียนเต็มครั้งแรก · น้ำเสียงทางการ ไม่ใช้น้ำเสียงหน้าจอ</dd>
+            <dt>ช่องลงชื่อ</dt><dd><code>ลงชื่อ .............................</code> + บรรทัด <code>( ชื่อ-นามสกุล )</code> + ตำแหน่ง</dd>
+            <dt>ท้ายเอกสาร</dt><dd><code>พิมพ์เมื่อ 30 พ.ย. 69 · 14:30 น.</code></dd>
+            <dt>ห้าม</dt><dd>ปุ่ม · tooltip · คำว่า "คลิก…" ติดไปบนเอกสาร</dd>
+            <dt>ปุ่มบนจอ</dt><dd><code>พิมพ์&lt;ชื่อเอกสาร&gt;</code> (<code>พิมพ์ใบนัด</code>) · <code>ดาวน์โหลด PDF</code></dd>
+          </dl>
+        </div>
+      </details>
+
+      <details class="rule" name="uxw">
+        <summary><span class="no-pill">4</span><span class="t"><b>ตรวจก่อนส่ง</b><small><code>npm run wording:check</code> = 0 จุด</small></span><span class="ms chev">expand_more</span></summary>
+        <div class="rule-body">
+          <ol>
+            <li>ทุกข้อความใหม่ในไฟล์ที่แตะตรง pattern · ไม่มี ครับ/ค่ะ/คะ/ดิฉัน</li>
+            <li>ค่า default ของ component กลาง (<code>AlertDialog</code> "ตกลง" · <code>Table</code> "ไม่พบข้อมูล") เป็นแค่ fallback · caller ต้องส่ง <code>confirmLabel</code> / <code>emptyMessage</code> เอง</li>
+            <li><code>npm run wording:check -- &lt;ไฟล์&gt;</code> = 0 จุด · pattern 7 ข้อ: ออกโดยไม่บันทึก · ปุ่ม "ตกลง" · ว่างลอย ๆ · คอลัมน์การดำเนินการ · "คุณต้องการ" · toast "สำเร็จ" · "!"</li>
+            <li>ข้อความจาก TOR/เอกสาร = คงต้นฉบับ · จดข้อสงสัยใน <code>docs/reference/&lt;module&gt;/README.md</code></li>
+            <li>ไม่ไล่แก้ทั้ง repo · แก้เฉพาะไฟล์ที่แตะ หรือรอบ sweep</li>
+          </ol>
+        </div>
+      </details>
+
+    </div>
+  </section>
+
+  <!-- A -->
+  <section class="sec" id="build" data-g="inside">
+    <div class="sec-head">
+      <h2>ปลั๊กอินถูกสร้างยังไง</h2>
       <p>กติกามีที่เดียว แก้แล้วสั่ง build ปลั๊กอินกับตัวตรวจคำบนเว็บได้กติกาเดียวกันเสมอ</p>
     </div>
     <div class="pipe">
       <div class="box">
         <h3><span class="ms">menu_book</span>ต้นทางกติกา</h3>
         <ul>
-          <li><code>.claude/rules/ux-writing.md</code> (ฉบับย่อ ~9.4K ตัวอักษร · มีตัวละคร Namon Wording ที่ §0)</li>
-          <li><code>docs/agents/ui-glossary.json</code> (คำที่ต้องเลี่ยง → คำที่ใช้)</li>
+          <li><a href="https://github.com/namonlims/bma.health/blob/main/.claude/rules/ux-writing.md" target="_blank" rel="noopener"><code>.claude/rules/ux-writing.md</code></a> (ฉบับย่อ ~9.4K ตัวอักษร · มีตัวละคร Namon Wording ที่ §0)</li>
+          <li><a href="https://github.com/namonlims/bma.health/blob/main/docs/agents/ui-glossary.json" target="_blank" rel="noopener"><code>docs/agents/ui-glossary.json</code></a> (คำที่ต้องเลี่ยง → คำที่ใช้)</li>
         </ul>
         <h3 class="sub"><span class="ms">extension</span>โค้ดปลั๊กอิน</h3>
         <ul>
@@ -254,9 +691,9 @@
   </section>
 
   <!-- B -->
-  <section class="sec" id="flow">
+  <section class="sec" id="flow" data-g="inside">
     <div class="sec-head">
-      <h2>B · ข้อมูลไหลตอนกด Generate</h2>
+      <h2>ข้อมูลไหลตอนกด Generate</h2>
       <p>ปลั๊กอินมี 2 ฝั่งที่คุยกันด้วยข้อความ: <b>main</b> อ่าน/แก้เลเยอร์ได้แต่ไม่มีหน้าจอ · <b>UI</b> มีหน้าจอแต่แตะเลเยอร์ไม่ได้ · ตัวเลขตรงกับขั้นตอนด้านล่าง</p>
     </div>
     <div class="lanes" aria-hidden="true">
@@ -283,7 +720,7 @@
   </section>
 
   <!-- ตัวอย่าง -->
-  <section class="sec" id="example">
+  <section class="sec" id="example" data-g="use">
     <div class="sec-head">
       <h2>ตัวอย่างผลที่ได้</h2>
       <p>รูปแบบที่ปลั๊กอินเสนอ (ตัวอย่างจากกติกา ไม่ใช่ผลรันจริงของ Claude)</p>
@@ -295,8 +732,8 @@
   </section>
 
   <!-- ใช้งาน -->
-  <section class="sec" id="use">
-    <div class="sec-head"><h2>C · ใช้งานยังไง</h2></div>
+  <section class="sec" id="use" data-g="use">
+    <div class="sec-head"><h2>ปลั๊กอิน Figma · ติดตั้งและใช้งาน</h2><p>เลือกเฟรม UI แล้วให้ปลั๊กอินเสนอข้อความตามกติกา · เทียบก่อนกด "นำไปใช้" ทีละข้อ</p></div>
     <div class="grid2">
       <div class="box">
         <h3><span class="ms">install_desktop</span>ติดตั้งครั้งแรก</h3>
@@ -319,7 +756,7 @@
   </section>
 
   <!-- 2 โหมด -->
-  <section class="sec" id="modes">
+  <section class="sec" id="modes" data-g="use">
     <div class="sec-head"><h2>2 โหมด เทียบกัน</h2></div>
     <div class="tbl-wrap">
       <table>
@@ -335,37 +772,31 @@
   </section>
 
   <!-- สถานะ -->
-  <section class="sec" id="status">
+  <section class="sec" id="status" data-g="inside">
     <div class="sec-head"><h2>สถานะ ณ 25 พ.ย. 69</h2></div>
     <div class="grid3">
       <div class="box out"><h3><span class="ms">check_circle</span>ใช้ได้แล้ว</h3><ul><li>ปลั๊กอินอยู่ใน main (PR #1067 · #1068 · #1069)</li><li>โหมดตรวจกติกา ลองใน Figma จริงแล้ว</li><li>ทดสอบอัตโนมัติผ่านครบ (กติกา · main · โฟลว์ AI จำลอง)</li></ul></div>
       <div class="box"><h3><span class="ms">help</span>ยังไม่ได้ตรวจ</h3><ul><li>ยังไม่เรียก Claude API จริง</li><li>ยังไม่รัน Generate ใน Figma จริง (เรียก fetch จาก main ยังไม่ยืนยัน)</li><li>คุณภาพข้อความที่ Claude เขียน ต้องดูตัวอย่างจริง</li></ul></div>
       <div class="box"><h3><span class="ms">pending</span>ที่เหลือ</h3><ul><li><code>manifest.id</code> ยังเป็นค่าชั่วคราว (ใช้ Import ทดสอบได้)</li><li>ตรวจป๊อปอัปยืนยันลบ ~20 จุด + toast บางหน้าบนเว็บ</li></ul></div>
     </div>
-  </section>
-
-  <!-- pattern -->
-  <section class="sec" id="rules">
-    <div class="sec-head">
-      <h2>กติกาที่ปลั๊กอินใช้ (ย่อ)</h2>
-      <p>ฉบับเต็ม: <code>.claude/rules/ux-writing.md</code> · เสียงกลาง ไม่ระบุเพศ ไม่ลงท้าย ค่ะ/ครับ/คะ/นะ</p>
-    </div>
-    <div class="tbl-wrap">
-      <table>
-        <thead><tr><th>พื้นที่</th><th>รูปแบบ</th><th>ตัวอย่าง</th></tr></thead>
-        <tbody>
-          <tr><td>ปุ่ม</td><td>กริยาสั้น บอกผลที่จะเกิด</td><td>บันทึก · ส่งต่อ · ลบรายการ</td></tr>
-          <tr><td>ป๊อปอัปยืนยัน</td><td>หัวข้อเป็นประโยคคำถามสั้น + คำอธิบายบอกผลที่ตามมา</td><td>คุณต้องการออกโดยไม่บันทึก? · กลับไปกรอกต่อ / ออกโดยไม่บันทึก</td></tr>
-          <tr><td>ตาราง</td><td>หัวคอลัมน์ชื่อสั้น · คอลัมน์ปุ่มชื่อ "การดำเนินการ"</td><td>การดำเนินการ</td></tr>
-          <tr><td>ว่าง</td><td>บอกว่าไม่มีอะไร + ทำอะไรต่อได้</td><td>ยังไม่มีรายการ</td></tr>
-          <tr><td>Toast</td><td>ผลลัพธ์ จบด้วย "แล้ว" ไม่มีเครื่องหมายตกใจ</td><td>บันทึกแล้ว · เพิ่มแผนกแล้ว</td></tr>
-          <tr><td>ฟอร์ม / error</td><td>บอกว่าต้องแก้อะไร ไม่โทษผู้ใช้</td><td>กรอกเลขบัตรประชาชน 13 หลัก</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="note">ที่มา: PR #1050 #1052 #1056 #1057 #1059 #1060 #1062 #1065 (กติกา + ตัวตรวจ + sweep เว็บ · สแกน <code>src</code> เหลือ 0 จุด) และ #1067 #1068 #1069 (ปลั๊กอิน) · โค้ดอยู่ที่ <code>figma/plugin-ux-writing/</code> ใน repo bma.health</p>
+    <p class="note">ที่มา: PR #1050 #1052 #1056 #1057 #1059 #1060 #1062 #1065 (กติกา + ตัวตรวจ + sweep เว็บ · สแกน <code>src</code> เหลือ 0 จุด) และ #1067 #1068 #1069 (ปลั๊กอิน) · โค้ดอยู่ที่ <a href="https://github.com/namonlims/bma.health/tree/main/figma/plugin-ux-writing" target="_blank" rel="noopener"><code>figma/plugin-ux-writing/</code></a> ใน repo bma.health</p>
   </section>
 
 </main>
+<script>
+/* แท็บกลุ่ม: กติกา · วิธีใช้งาน · ตัวละคร · เบื้องหลังปลั๊กอิน (ผู้ใช้ 30 พ.ย. 69 "จัด group ให้ดูง่ายขึ้น") */
+(function () {
+  var tabs = document.querySelectorAll('.gtabs [data-tab]');
+  var secs = document.querySelectorAll('section[data-g]');
+  function show(g, push) {
+    tabs.forEach(function (t) { var on = t.dataset.tab === g; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    secs.forEach(function (s) { s.hidden = s.dataset.g !== g; });
+    if (push) { try { history.replaceState(null, '', '#' + g); } catch (e) {} }
+  }
+  tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.tab, true); window.scrollTo(0, 0); }); });
+  var h = (location.hash || '').slice(1);
+  show(['rule', 'use', 'persona', 'inside'].indexOf(h) >= 0 ? h : 'rule', false);
+})();
+</script>
 </body>
 </html>
