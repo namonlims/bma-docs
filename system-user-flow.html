@@ -551,7 +551,6 @@
       <div class="view-row">
         <div class="seg" id="view-seg" role="group" aria-label="มุมมองแผนภาพ">
           <button type="button" data-view="uf" aria-pressed="true"><span class="material-symbols-outlined" aria-hidden="true">account_tree</span>User flow</button>
-          <button type="button" data-view="pf" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">view_week</span>Process flow</button>
           <button type="button" data-view="bp" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">view_agenda</span>Blueprint แบบเส้นทาง</button>
           <button type="button" data-view="sb" aria-pressed="false"><span class="material-symbols-outlined" aria-hidden="true">table_chart</span>Service Blueprint</button>
         </div>
@@ -574,7 +573,7 @@
   <section class="sec" id="cowork-flow" aria-labelledby="h-cw">
     <div class="sec-head">
       <h2 id="h-cw">Flow ที่ออกแบบร่วมกับคณะทำงาน</h2>
-      <p>บอร์ด FigJam 23 ต.ค. 69 · อัปเดต 16 พ.ย. 69 · ใช้เป็นต้นทางของ User flow · Process flow · Blueprint แบบเส้นทาง · Service Blueprint ด้านบน</p>
+      <p>บอร์ด FigJam 23 ต.ค. 69 · อัปเดต 16 พ.ย. 69 · ใช้เป็นต้นทางของ User flow · Blueprint แบบเส้นทาง · Service Blueprint ด้านบน</p>
     </div>
     <div class="panel">
       <a class="cw-img" href="reference/figjam-flow/board-81-1067.png?v=20261116" target="_blank" rel="noopener"><img src="reference/figjam-flow/board-81-1067.png?v=20261116" alt="ภาพบอร์ด Flow: Queue → Check → Flow การชำระเงิน" loading="lazy" /></a>
@@ -1632,7 +1631,7 @@ function pickIntoView() {
 
 const seg = document.getElementById('view-seg');
 function setView(v, push = true) {
-  view = v === 'bp' || v === 'pf' || v === 'sb' ? v : 'uf';
+  view = v === 'bp' || v === 'sb' ? v : 'uf';   // ลบแท็บ Process flow (ผู้ใช้ 30 พ.ย. 69) · ลิงก์เก่า v=pf เปิด User flow
   document.body.dataset.view = view;
   seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   if (clinic) { closeSheet(); render(); box.scrollLeft = 0; if (push) setHash(); }
