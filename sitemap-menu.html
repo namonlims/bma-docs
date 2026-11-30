@@ -2498,6 +2498,10 @@
   .field label { color: var(--text-content-tertiary, #70787E); font-size: var(--type-size-xs, 12px); white-space: nowrap; }
   .field select, .field input { border: 0 !important; outline: none !important; box-shadow: none !important; background: transparent !important; font: inherit; color: inherit; flex: 1; min-width: 0; min-height: var(--dim-size-800, 40px); padding: 0 !important; }
   .field:focus-within { border-color: var(--border-brandPrimary-default, #007549); }
+  /* มุมมองบทบาท = dropdown ของ Namon design system (namon-select.js) ในกรอบ .field */
+  .field .nd-select { flex: 1; min-width: 0; align-self: stretch; display: flex; }
+  .field .nd-select__btn { border: 0; box-shadow: none; background: transparent; padding: 0; min-height: var(--dim-size-800, 40px); font-size: inherit; color: inherit; }
+  .field .nd-select[data-open="true"] .nd-select__btn, .field .nd-select__btn:focus-visible { box-shadow: none; }
   .btn { display: inline-flex; align-items: center; gap: var(--dim-space-100, 4px); min-height: var(--dim-size-900, 44px); padding: 0 var(--dim-space-400, 16px); border-radius: var(--dim-radius-1000, 100px); border: var(--dim-stroke-100, 1px) solid var(--border-neutralButton-tertiary, #E2E4E6); background: var(--surface-card-100, #FFFFFF); color: var(--text-neutralButton-default, #4D5358); font: inherit; font-weight: var(--type-weight-medium, 500); cursor: pointer; }
   .btn:hover { background: var(--surface-neutralButton-quaternary, #F9FBFB); }
   .btn .ms { font-size: var(--type-size-lg, 18px); }
@@ -2673,6 +2677,9 @@
     .cm-page .roles { grid-column: 1; grid-row: auto; }
   }
 </style>
+<link rel="stylesheet" href="namon-tokens.css" />
+<link rel="stylesheet" href="namon-components.css" />
+<script src="namon-select.js" defer></script>
 </head>
 <body>
 <main class="page">
@@ -2686,7 +2693,7 @@
   <section class="kpis" aria-label="จำนวนโหนดแต่ละระดับ" id="kpis"></section>
 
   <div class="controls">
-    <div class="field"><span class="ms" aria-hidden="true">badge</span><label for="role">มุมมองบทบาท</label><select id="role"></select></div>
+    <div class="field"><span class="ms" aria-hidden="true">badge</span><label for="role">มุมมองบทบาท</label><select id="role" class="nd-input"></select></div>
     <div class="field"><span class="ms" aria-hidden="true">search</span><input id="q" type="search" placeholder="ค้นหาเมนู · หน้า · แท็บ · route" aria-label="ค้นหา" /></div>
     <button class="btn" id="csv" type="button"><span class="ms" aria-hidden="true">download</span>ดาวน์โหลด CSV</button>
   </div>
@@ -2718,23 +2725,6 @@
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="h-clin">
-    <div class="sec-head"><div class="title-row"><h2 id="h-clin">Sitemap รายคลินิก</h2><span class="ctype">เพิ่มใน bma-docs</span></div><p>หน้าของแต่ละคลินิก เป็นแผนผังหรือตาราง (สลับได้) + บทบาทที่เข้าได้ (ป้ายสีตามกลุ่มงาน ตัวเลข = เข้าได้กี่คนจากกลุ่มนั้น) · เลือก "มุมมองบทบาท" ด้านบนเพื่อดูว่าบทบาทนั้นเข้าคลินิกไหน หน้าไหนได้บ้าง · กดการ์ดเพื่อกางทีละคลินิก</p></div>
-    <div class="clin-row" id="clinRow"></div>
-    <div class="clin-view" role="group" aria-label="รูปแบบการแสดง"><button type="button" data-view="map" aria-pressed="true">แผนผัง</button><button type="button" data-view="table" aria-pressed="false">ตาราง</button></div>
-    <div id="clinPanel"></div>
-    <div class="tbl-foot"><span id="clinCount"></span><span>สิทธิ์ = ด่านจริงของแอป <code>staffRoleCanEnterPath</code> (กันการพิมพ์ URL ตรง) · เส้นทางจาก <code>Routes.jsx</code> · หน้ารายบุคคล (:id / :hn) ไม่แสดง</span></div>
-  </section>
-
-  <section class="sec" aria-labelledby="h-table">
-    <div class="sec-head"><h2 id="h-table">ตารางแบน</h2><p>หนึ่งแถวต่อหนึ่งแท็บ (หน้าที่ไม่มีแท็บ = หนึ่งแถว) · กรองตามบทบาทและคำค้นด้านบน</p></div>
-    <div class="tbl-wrap"><table>
-      <thead><tr><th>Hub</th><th>Sidebar</th><th>Sub sidebar</th><th>Page</th><th>Tab</th><th>route</th><th>บทบาทที่เห็น</th></tr></thead>
-      <tbody id="tbody"></tbody>
-    </table></div>
-    <div class="tbl-foot"><span id="rowcount"></span><span>แท็บสีเทา = แถบกรองสถานะ/แท็บย่อยในหน้า (ไม่ใช่แท็บหลัก)</span></div>
-  </section>
-
   <section class="sec" aria-labelledby="h-obs">
     <div class="sec-head"><h2 id="h-obs">ข้อสังเกตจากการตรวจ</h2><p>เทียบโค้ดกับหน้าจอจริงทุกบทบาท · ยังไม่ได้แก้ในโค้ด</p></div>
     <div class="detail">
@@ -2762,7 +2752,6 @@
         <li>Sidebar + Sub sidebar = <code>filterNavItemsForRole(withRegistryClinics(nav), role)</code> (ชุดเดียวกับที่ <code>Sidebar.jsx</code> ใช้) แล้วตัดเมนูที่ไม่แสดงบนหน้าจอจริงออก (เปิดแอปทุกบทบาท × ทุกระบบ อ่านราง · <code>ui.json</code>) · nav = <code>PHCIS_SIDE_MENU</code> · <code>SYSTEM_NAV</code> · <code>AUDIT_NAV</code> · <code>EDOCUMENT_NAV</code> · <code>CONSENT_NAV</code> · <code>COMMUNITY_NAV</code> · <code>SCHOOL_SYSTEM_NAV</code> · <code>DRUG_NAV</code></li>
         <li>Page / Tab = เปิดหน้าจริงบน localhost ด้วยบทบาทที่เห็นเมนูนั้น แล้วอ่าน <code>[role=tablist]</code> (TabUnderline · StickyStatusTabBar) · แท็บในป๊อปอัปไม่นับ · หัวหน้า = <code>h1</code></li>
         <li>บทบาท = ทุกค่าใน <code>STAFF_ROLE_VIEWS</code> (รวมบทบาทแยกงานสุขภาพจิต และบทบาท Mockup)</li>
-        <li>ส่วนที่ bma-docs เพิ่มจากฉบับ Mel (<a href="https://apisara-mel.github.io/PHCIS/sitemap/">apisara-mel.github.io/PHCIS/sitemap</a> 26 พ.ย. 69): หัวข้อ "Sitemap รายคลินิก" (16 คลินิก · 116 หน้า · แผนผัง/ตาราง · ใครเข้าได้) ข้อมูลจากการสแกน 25 พ.ย. 69 · ส่วนอื่นตรงตามฉบับ Mel</li>
         <li>สร้างใหม่: สคริปต์ <code>docs/sitemap-menu/extract.mjs</code> + <code>build.py</code> (ดู README ในโฟลเดอร์)</li>
       </ul>
     </details>
@@ -2947,55 +2936,9 @@ const DATA = {"generatedAt":"2026-11-26T09:51:17.128Z","scanned":236,"roles":[{"
   function table() {
     const q = $('#q').value.trim().toLowerCase();
     filtered = rows.filter((r) => visible(r.roles) && match(q, r.hub, r.side, r.sub, r.page, r.tab, r.route));
-    $('#tbody').innerHTML = filtered.slice(0, 1500).map((r) => '<tr><td>' + esc(r.hub) + '</td><td>' + esc(r.side) + '</td><td>' + esc(r.sub) + '</td><td>' + esc(r.page) + '</td><td>' + (r.tab ? '<span class="tab' + (r.tabSec ? ' sec2' : '') + '">' + esc(r.tab) + '</span>' : '') + '</td><td class="mono">' + esc(r.route || '') + '</td><td class="roles">' + chips(pickRoles(r.roles)) + '</td></tr>').join('');
-    $('#rowcount').textContent = 'แสดง ' + Math.min(filtered.length, 1500).toLocaleString() + ' จาก ' + filtered.length.toLocaleString() + ' แถว' + (filtered.length > 1500 ? ' (ดาวน์โหลด CSV เพื่อดูทั้งหมด)' : '');
   }
-  /* ── Sitemap รายคลินิก (กางทีละคลินิก) ── */
-  let clinView = 'map';
-  let openClinic = (DATA.clinics && DATA.clinics[0]) ? DATA.clinics[0].key : null;
-  function clinics() {
-    const C = DATA.clinics || [];
-    const vis = (c) => c.pages.filter((p) => visible(p.roles));
-    $('#clinRow').innerHTML = C.map((c) => {
-      const n = vis(c).length, all = c.pages.length;
-      const sub = active ? (n ? 'เข้าได้ ' + n + '/' + all + ' หน้า' : 'เข้าไม่ได้ทุกหน้า') : all + ' หน้า';
-      return '<button type="button" class="clin-card' + (active && !n ? ' off' : '') + '" data-clin="' + c.key + '" aria-expanded="' + (openClinic === c.key) + '"><span class="cc-n">' + esc(c.label) + '</span><span class="cc-s">' + sub + '</span></button>';
-    }).join('');
-    const c = C.find((x) => x.key === openClinic);
-    if (!c) { $('#clinPanel').innerHTML = ''; $('#clinCount').textContent = ''; return; }
-    const pages = vis(c);
-    const tabsOf = (p) => p.tabs.map((g, gi) => g.map((x) => '<span class="tab' + (gi ? ' sec2' : '') + '">' + esc(x) + '</span>').join('')).join('');
-    let h = '';
-    if (clinView === 'table') {
-      h = '<div class="tbl-wrap"><table class="clin-tbl"><thead><tr><th>ชนิดหน้า</th><th>ชื่อหน้า</th><th>route</th><th>แท็บในหน้า</th><th>ใครเข้าได้</th></tr></thead><tbody>';
-      if (!pages.length) h += '<tr><td colspan="5">บทบาทที่เลือกเข้าหน้าของคลินิกนี้ไม่ได้</td></tr>';
-      pages.forEach((p) => { const tb = tabsOf(p); h += '<tr><td>' + esc(p.kind) + '</td><td>' + esc(p.title || p.comp) + '</td><td class="mono">' + esc(p.route) + '</td><td>' + (tb ? '<div class="tabs">' + tb + '</div>' : '') + '</td><td class="roles">' + chips(pickRoles(p.roles)) + '</td></tr>'; });
-      h += '</tbody></table></div>';
-    } else {
-      const kinds = [];
-      pages.forEach((p) => { let k = kinds.find((x) => x.k === p.kind); if (!k) kinds.push(k = { k: p.kind, ps: [] }); k.ps.push(p); });
-      h = '<div class="cmap"><div class="cm-root">' + esc(c.label) + '<small>' + esc(c.prefix) + ' · ' + pages.length + ' หน้า</small></div><div class="cm-kinds">';
-      if (!pages.length) h += '<div class="cm-kn">บทบาทที่เลือกเข้าไม่ได้</div>';
-      kinds.forEach((k) => {
-        h += '<div class="cm-kind"><div class="cm-kn">' + esc(k.k) + ' (' + k.ps.length + ')</div><div class="cm-pages">';
-        k.ps.forEach((p) => { const tb = tabsOf(p); h += '<div class="cm-page"><span class="cm-t">' + esc(p.title || p.comp) + '</span><span class="cm-r">' + esc(p.route) + '</span>' + (tb ? '<div class="tabs">' + tb + '</div>' : '') + '<span class="roles">' + chips(pickRoles(p.roles)) + '</span></div>'; });
-        h += '</div></div>';
-      });
-      h += '</div></div>';
-    }
-    $('#clinPanel').innerHTML = h;
-    $('#clinCount').textContent = c.label + ' · ' + (active ? 'เข้าได้ ' + pages.length + '/' + c.pages.length : c.pages.length) + ' หน้า';
-  }
-  document.querySelector('.clin-view').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-view]'); if (!b) return;
-    clinView = b.dataset.view; document.querySelectorAll('.clin-view button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); clinics();
-  });
-  $('#clinRow').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-clin]'); if (!b) return;
-    openClinic = openClinic === b.dataset.clin ? null : b.dataset.clin; clinics();
-  });
 
-  function render() { nodes && Object.keys(nodes).forEach((k) => delete nodes[k]); kpis(); sysRow(); panel(); table(); clinics(); }
+  function render() { nodes && Object.keys(nodes).forEach((k) => delete nodes[k]); kpis(); sysRow(); panel(); table(); }
 
   sel.addEventListener('change', () => {
     const v = sel.value;

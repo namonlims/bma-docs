@@ -105,3 +105,5 @@ textarea.nd-input { height: auto; min-height: calc(var(--nd-control-h, 44px) * 2
 .nd-select__opt[aria-selected="true"]::before { content: ""; width: 5px; height: 10px; border-right: 2px solid var(--nd-text-brand, #3F5BFA); border-bottom: 2px solid var(--nd-text-brand, #3F5BFA); transform: rotate(45deg) translate(-1px, -1px); }
 .nd-select__opt[aria-selected="false"]::before { content: ""; width: 5px; }
 .nd-select__opt[aria-disabled="true"] { color: var(--nd-text-placeholder, #8A9197); cursor: not-allowed; }
+.nd-select__grp { padding: var(--nd-space-200, 8px) var(--nd-space-300, 12px) 0; color: var(--nd-text-tertiary, #6A727A); font-size: var(--nd-type-size-xs, 12px); font-weight: var(--nd-type-weight-medium, 500); }
+.nd-select__opt[data-g="true"] { padding-left: var(--nd-space-600, 24px); }
