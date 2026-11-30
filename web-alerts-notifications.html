@@ -19,6 +19,8 @@
   .material-symbols-outlined { font-size: var(--nd-space-500, 20px); line-height: 1; }
   .page { max-width: 1440px; margin: 0 auto; padding: var(--nd-space-600, 24px); display: flex; flex-direction: column; gap: var(--nd-space-600, 24px); }
   .page > * { min-width: 0; }
+  /* การ์ดในหน้านี้กดไม่ได้ (ตัวเลข · ตัวกรอง · สถานะ · ตาราง) → ไม่มี hover (ผู้ใช้ 30 พ.ย. 69) */
+  .page .nd-card:hover { box-shadow: none; border-color: var(--nd-border-quiet, #F4F5F5); }
   .nd-tabs { margin: var(--nd-space-300, 12px) 0 var(--nd-space-400, 16px); }
   a.nd-tab { display: inline-flex; align-items: center; flex: none; text-decoration: none; }
   .lede { margin: 0; max-width: 820px; color: var(--nd-text-secondary, #636B72); }
