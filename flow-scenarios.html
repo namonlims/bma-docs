@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<script src="docs-frame.js"></script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scenario ทุก Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet" />
+<link rel="stylesheet" href="tokens.css" />
+<link rel="stylesheet" href="namon-tokens.css">
+<link rel="stylesheet" href="namon-doc-theme.css"><!-- ธีม Namon Playground ทั้งไซต์ (ผู้ใช้ 30 พ.ย. 69) -->
+<style>
+  /* โครง + ชิ้นส่วนคัดลอกจาก queue-scenarios.html (ป้ายสถานะ · การ์ด · ตาราง · label/value) + ปุ่มสลับมุมมองจาก system-user-flow.html */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface-card-100, #FFFFFF); color: var(--text-content-default, #363B3F); font-family: var(--type-family-body, 'Sarabun', system-ui, sans-serif); font-size: var(--type-size-sm, 14px); line-height: 1.6; }
+  .page { padding: var(--dim-space-800, 32px) clamp(var(--dim-space-400, 16px), 4vw, var(--dim-space-1200, 48px)) var(--dim-space-1200, 48px); display: flex; flex-direction: column; gap: var(--dim-space-800, 32px); }
+  h1, h2, h3 { margin: 0; font-weight: var(--type-weight-bold, 700); color: var(--text-brandPrimary-default, #007549); }
+  h1 { font-size: var(--type-size-2xl, 24px); line-height: 1.4; }
+  h2 { font-size: var(--type-size-lg, 18px); line-height: 1.4; }
+  h3 { font-size: var(--type-size-xs, 12px); color: var(--text-content-tertiary, #858C92); font-weight: var(--type-weight-medium, 500); }
+  p { margin: 0; }
+  a { color: var(--text-brandPrimary-default, #007549); }
+  .ms { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: var(--dim-size-400, 20px); line-height: 1; display: inline-block; -webkit-font-smoothing: antialiased; }
+  .lede { color: var(--text-content-secondary, #636B72); margin-top: var(--dim-space-200, 8px); }
+  .src { color: var(--text-content-tertiary, #858C92); font-size: var(--type-size-xs, 12px); margin-top: var(--dim-space-200, 8px); }
+  .chip { display: inline-flex; align-items: center; gap: var(--dim-space-100, 4px); padding: 0 var(--dim-space-200, 8px); border-radius: var(--dim-radius-full, 9999px); font-size: var(--type-size-xs, 12px); font-weight: var(--type-weight-medium, 500); line-height: 1.8; white-space: nowrap; }
+  .chip .ms { font-size: var(--dim-size-300, 16px); }
+  .c-green { background: var(--surface-colorfulbadge-green, #E2F3EB); color: var(--text-colorfulbadge-green, #007549); }
+  .c-orange { background: var(--surface-colorfulbadge-orange, #FFEDD5); color: var(--text-colorfulbadge-orange, #C2410C); }
+  .c-grey { background: var(--surface-colorfulbadge-grey, #F5F7F9); color: var(--text-colorfulbadge-grey, #4D5358); }
+  code { font-size: var(--type-size-xs, 12px); background: var(--surface-neutral-tertiary, #F4F5F5); padding: 0 var(--dim-space-100, 4px); border-radius: var(--dim-radius-100, 4px); word-break: break-all; }
+
+  /* แถบเครื่องมือ: กรองกลุ่ม + สลับมุมมอง */
+  .tools { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--dim-space-400, 16px); }
+  .tool { display: flex; flex-direction: column; gap: var(--dim-space-200, 8px); min-width: 0; }
+  .fseg { display: flex; flex-wrap: wrap; gap: var(--dim-space-200, 8px); }
+  .fseg button { min-height: 44px; display: inline-flex; align-items: center; gap: var(--dim-space-200, 8px); padding: 0 var(--dim-space-400, 16px); border-radius: var(--dim-radius-full, 9999px); border: var(--dim-stroke-100, 1px) solid var(--border-neutral-tertiary, #E2E4E6); background: var(--surface-card-100, #FFFFFF); font: inherit; font-size: var(--type-size-sm, 14px); color: var(--text-content-secondary, #636B72); cursor: pointer; transition: background-color 150ms, border-color 150ms, color 150ms; }
+  .fseg button .n { font-size: var(--type-size-xs, 12px); color: var(--text-content-tertiary, #858C92); }
+  .fseg button:hover { border-color: var(--border-brandPrimary-default, #007549); color: var(--text-brandPrimary-default, #007549); background: var(--surface-brandPrimary-quaternary, #F4FBF8); }
+  .fseg button[aria-pressed="true"] { border-color: var(--border-brandPrimary-default, #007549); color: var(--text-brandPrimary-default, #007549); background: var(--surface-brandPrimary-quaternary, #F4FBF8); font-weight: var(--type-weight-medium, 500); }
+  .fseg button[aria-pressed="true"] .n { color: var(--text-brandPrimary-default, #007549); }
+  .seg { display: inline-flex; padding: var(--dim-space-100, 4px); gap: var(--dim-space-100, 4px); border-radius: var(--dim-radius-full, 9999px); background: var(--surface-neutral-tertiary, #F4F5F5); }
+  .seg button { display: inline-flex; align-items: center; gap: var(--dim-space-200, 8px); min-height: 44px; padding: 0 var(--dim-space-400, 16px); border: var(--dim-stroke-100, 1px) solid transparent; border-radius: var(--dim-radius-full, 9999px); background: transparent; color: var(--text-content-secondary, #636B72); font: inherit; white-space: nowrap; cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }
+  .seg button .ms { font-size: var(--type-size-lg, 18px); }
+  .seg button[aria-pressed="true"] { background: var(--surface-card-100, #FFFFFF); border-color: var(--border-brandPrimary-tertiary, #C5EDDA); color: var(--text-brandPrimary-default, #007549); font-weight: var(--type-weight-medium, 500); }
+  @media (hover: hover) { .seg button:hover { background: var(--surface-brandPrimary-tertiary, #E2F3EB); border-color: var(--border-brandPrimary-tertiary, #C5EDDA); color: var(--text-brandPrimary-default, #007549); } .seg button[aria-pressed="true"]:hover { background: var(--surface-card-100, #FFFFFF); border-color: var(--border-brandPrimary-default, #007549); } }
+  .seg button:focus-visible, .fseg button:focus-visible { outline: 2px solid var(--border-brandPrimary-default, #007549); outline-offset: 1px; }
+  .stat { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dim-space-200, 8px); }
+  .stat .shown { font-size: var(--type-size-xs, 12px); color: var(--text-content-secondary, #636B72); }
+  @media (max-width: 767px) { .tool, .seg { width: 100%; } .seg { border-radius: var(--dim-radius-600, 24px); } .seg button { flex: 1 1 40%; justify-content: center; padding: 0 var(--dim-space-200, 8px); } }
+
+  /* กลุ่ม + การ์ด */
+  .grp { display: flex; flex-direction: column; gap: var(--dim-space-400, 16px); }
+  .grp[hidden] { display: none; }
+  .grp-h { display: flex; align-items: center; gap: var(--dim-space-300, 12px); flex-wrap: wrap; }
+  .grp-h .ic { width: 40px; height: 40px; border-radius: var(--dim-radius-300, 10px); background: var(--surface-brandPrimary-quaternary, #F4FBF8); color: var(--icon-brandPrimary-default, #007549); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .grp-h .t { flex: 1 1 200px; min-width: 0; }
+  .grp-h .sum { color: var(--text-content-secondary, #636B72); font-size: var(--type-size-xs, 12px); }
+  .cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--dim-space-400, 16px); }
+  .uc { border: var(--dim-stroke-100, 1px) solid var(--border-brandPrimary-tertiary, #99D6BA); border-radius: var(--dim-radius-400, 12px); padding: var(--dim-space-400, 16px); display: flex; flex-direction: column; gap: var(--dim-space-300, 12px); background: var(--surface-card-100, #FFFFFF); min-width: 0; }
+  .uc-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--dim-space-200, 8px); }
+  .uc-no { font-size: var(--type-size-xs, 12px); font-weight: var(--type-weight-bold, 700); color: var(--text-brandPrimary-default, #007549); }
+  .uc-t { font-size: var(--type-size-base, 16px); font-weight: var(--type-weight-bold, 700); line-height: 1.4; color: var(--text-brandPrimary-default, #007549); margin: 0; }
+  .uc-s { font-size: var(--type-size-xs, 12px); color: var(--text-content-secondary, #636B72); }
+  .gsec { display: flex; flex-direction: column; gap: var(--dim-space-200, 8px); padding-top: var(--dim-space-300, 12px); border-top: var(--dim-stroke-100, 1px) solid var(--border-neutral-quaternary, #F4F5F5); }
+  .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--dim-space-300, 12px); row-gap: var(--dim-space-100, 4px); font-size: var(--type-size-xs, 12px); margin: 0; }
+  .kv dt { color: var(--text-content-tertiary, #858C92); }
+  .kv dd { margin: 0; color: var(--text-content-default, #363B3F); overflow-wrap: anywhere; }
+  @media (max-width: 479px) { .kv { grid-template-columns: minmax(0, 1fr); } .kv dd { margin-bottom: var(--dim-space-200, 8px); } }
+
+  /* ตาราง (ทุกตาราง: table-layout fixed + colgroup คอลัมน์เท่ากัน · เลื่อนในกรอบของตัวเอง) */
+  .utbl { overflow-x: auto; border: var(--dim-stroke-100, 1px) solid var(--border-brandPrimary-tertiary, #99D6BA); border-radius: var(--dim-radius-400, 12px); }
+  .utbl table { border-collapse: collapse; table-layout: fixed; width: 100%; min-width: 640px; font-size: var(--type-size-xs, 12px); }
+  .utbl.lanes table { min-width: 720px; }
+  .utbl col.q { width: 25%; }
+  .utbl th, .utbl td { text-align: left; vertical-align: top; padding: var(--dim-space-300, 12px); border-bottom: var(--dim-stroke-100, 1px) solid var(--border-neutral-quaternary, #F0F1F2); overflow-wrap: anywhere; }
+  .utbl tbody tr:last-child td { border-bottom: 0; }
+  .utbl thead th { background: var(--surface-table-header, #F4FBF8); color: var(--text-table-title, #363B3F); font-weight: var(--type-weight-medium, 500); }
+  .utbl thead th small { display: block; font-weight: var(--type-weight-regular, 400); color: var(--text-content-tertiary, #858C92); }
+  .utbl td.c-s { font-weight: var(--type-weight-medium, 500); color: var(--text-content-default, #363B3F); }
+  .utbl tr.br td.c-s { color: var(--text-colorfulbadge-orange, #C2410C); }
+  .utbl tbody tr:hover td { background: var(--surface-brandPrimary-quaternary, #F4FBF8); }
+  /* Service Design: 1 แถว = 1 ขั้น · เซลล์ในเลนของคนที่ทำ */
+  .lanes td { border-right: var(--dim-stroke-100, 1px) dashed var(--border-neutral-tertiary, #E2E4E6); }
+  .lanes td:last-child { border-right: 0; }
+  .lanes td:empty { background: var(--surface-neutral-quaternary, #F9FBFB); }
+  .lanes tbody tr:hover td:empty { background: var(--surface-neutral-quaternary, #F9FBFB); }
+  .lc { display: flex; align-items: flex-start; gap: var(--dim-space-200, 8px); padding: var(--dim-space-200, 8px); border-radius: var(--dim-radius-200, 6px); box-shadow: inset 0 0 0 var(--dim-stroke-100, 1px) color-mix(in srgb, currentColor 35%, transparent); }
+  .lc b { flex: none; min-width: 20px; height: 20px; border-radius: var(--dim-radius-full, 9999px); background: var(--surface-card-100, #FFFFFF); display: inline-flex; align-items: center; justify-content: center; font-size: var(--type-size-xs, 12px); }
+  .lc span { color: var(--text-content-default, #363B3F); }
+  .t-blue { background: var(--surface-colorfulbadge-blue, #DBEAFE); color: var(--text-colorfulbadge-blue, #1D4ED8); }
+  .t-purple { background: var(--surface-colorfulbadge-purple, #F3E8FF); color: var(--text-colorfulbadge-purple, #7E22CE); }
+  .t-teal { background: var(--surface-colorfulbadge-teal, #D1F6EE); color: var(--text-colorfulbadge-teal, #196C65); }
+  .t-grey { background: var(--surface-neutral-tertiary, #F4F5F5); color: var(--text-colorfulbadge-grey, #4D5358); }
+  .legend { display: flex; flex-wrap: wrap; gap: var(--dim-space-200, 8px); }
+  .legend .chip { box-shadow: inset 0 0 0 var(--dim-stroke-100, 1px) color-mix(in srgb, currentColor 35%, transparent); }
+  .empty { color: var(--text-content-tertiary, #858C92); font-size: var(--type-size-xs, 12px); border: var(--dim-stroke-100, 1px) dashed var(--border-neutral-tertiary, #E2E4E6); border-radius: var(--dim-radius-400, 12px); padding: var(--dim-space-400, 16px); }
+  [hidden] { display: none !important; }
+
+  /* ปุ่ม (Outline brand + hover · จาก queue-scenarios) */
+  .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: var(--dim-space-200, 8px); padding: 0 var(--dim-space-400, 16px); border-radius: var(--dim-radius-200, 8px); font: inherit; font-size: var(--type-size-sm, 14px); cursor: pointer; border: var(--dim-stroke-100, 1px) solid var(--border-brandPrimary-default, #007549); background: var(--surface-card-100, #FFFFFF); color: var(--text-brandPrimary-default, #007549); transition: background-color 150ms, border-color 150ms, color 150ms; }
+  .btn:hover { background: var(--surface-brandPrimary-quaternary, #F4FBF8); }
+  .btn:focus-visible { outline: none; box-shadow: 0 0 0 var(--dim-stroke-400, 4px) var(--primaryBorder-600); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn .ms { font-size: var(--dim-size-400, 20px); }
+  .btn.icon { padding: 0; width: 44px; flex: none; }
+  .shots { display: flex; flex-wrap: wrap; align-items: center; gap: var(--dim-space-200, 8px); }
+  .shots .note { font-size: var(--type-size-xs, 12px); color: var(--text-content-tertiary, #858C92); display: inline-flex; align-items: center; gap: var(--dim-space-100, 4px); }
+  .shots .note .ms { font-size: var(--dim-size-300, 16px); }
+
+  /* แกลเลอรีภาพหน้าจอ */
+  dialog.gal { width: min(1200px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; border: 0; border-radius: var(--dim-radius-500, 16px); padding: 0; background: var(--surface-card-100, #FFFFFF); color: inherit; box-shadow: var(--shadow-dropdown); overflow: hidden; }
+  dialog.gal[open] { display: flex; flex-direction: column; }
+  dialog.gal::backdrop { background: var(--surface-overlay-default, rgb(100 116 139 / 0.40)); }
+  .gal-h { display: flex; align-items: center; gap: var(--dim-space-300, 12px); padding: var(--dim-space-300, 12px) var(--dim-space-400, 16px); border-bottom: var(--dim-stroke-100, 1px) solid var(--border-neutral-quaternary, #F4F5F5); }
+  .gal-h .t { flex: 1; min-width: 0; }
+  .gal-h h2 { font-size: var(--type-size-base, 16px); overflow-wrap: anywhere; }
+  .gal-h p { font-size: var(--type-size-xs, 12px); color: var(--text-content-secondary, #636B72); }
+  .gal-b { flex: 1 1 auto; min-height: 0; overflow: auto; padding: var(--dim-space-400, 16px); display: flex; flex-direction: column; gap: var(--dim-space-300, 12px); }
+  .gal-img { display: flex; justify-content: center; background: var(--surface-neutral-quaternary, #F9FBFB); border: var(--dim-stroke-100, 1px) solid var(--border-neutral-quaternary, #F4F5F5); border-radius: var(--dim-radius-300, 10px); cursor: zoom-in; }
+  .gal-img img { display: block; max-width: 100%; max-height: calc(100dvh - 330px); min-height: 120px; width: auto; height: auto; object-fit: contain; }
+  .gal-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--dim-space-200, 8px); padding: var(--dim-space-300, 12px) var(--dim-space-400, 16px); border-top: var(--dim-stroke-100, 1px) solid var(--border-neutral-quaternary, #F4F5F5); }
+  .strip { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--dim-space-100, 4px); flex: 1 1 auto; min-width: 0; }
+  .strip button { min-width: 44px; min-height: 44px; border-radius: var(--dim-radius-full, 9999px); border: var(--dim-stroke-100, 1px) solid var(--border-neutral-tertiary, #E2E4E6); background: var(--surface-card-100, #FFFFFF); color: var(--text-content-secondary, #636B72); font: inherit; font-size: var(--type-size-sm, 14px); cursor: pointer; }
+  .strip button:hover { border-color: var(--border-brandPrimary-default, #007549); color: var(--text-brandPrimary-default, #007549); }
+  .strip button[aria-current="true"] { border-color: var(--border-brandPrimary-default, #007549); background: var(--surface-brandPrimary-quaternary, #F4FBF8); color: var(--text-brandPrimary-default, #007549); font-weight: var(--type-weight-medium, 500); }
+  @media (max-width: 639px) { .gal-f .nav { flex: 1 1 40%; } .strip { order: -1; flex-basis: 100%; } .gal-img img { max-height: calc(100dvh - 400px); } }
+  /* เลือก Flow = dropdown ของ Namon design system (namon-select.js) ในกรอบ .field · คัดลอกจาก sitemap-menu.html */
+  .field { display: flex; align-items: center; gap: var(--dim-space-200, 8px); min-height: var(--dim-size-900, 44px); padding: 0 var(--dim-space-300, 12px); border: var(--dim-stroke-100, 1px) solid var(--border-neutral-tertiary, #E2E4E6); border-radius: var(--dim-radius-1000, 100px); background: var(--surface-card-100, #FFFFFF); width: min(560px, 100%); }
+  .field .ms { color: var(--text-content-tertiary, #70787E); font-size: var(--type-size-lg, 18px); }
+  .field label { color: var(--text-content-tertiary, #70787E); font-size: var(--type-size-xs, 12px); white-space: nowrap; }
+  .field select { border: 0 !important; outline: none !important; box-shadow: none !important; background: transparent !important; font: inherit; color: inherit; flex: 1; min-width: 0; min-height: var(--dim-size-800, 40px); padding: 0 !important; }
+  .field:focus-within { border-color: var(--border-brandPrimary-default, #007549); }
+  .field .nd-select { flex: 1; min-width: 0; align-self: stretch; display: flex; }
+  .field .nd-select__btn { border: 0; box-shadow: none; background: transparent; padding: 0; min-height: var(--dim-size-800, 40px); font-size: inherit; color: inherit; }
+  .field .nd-select[data-open="true"] .nd-select__btn, .field .nd-select__btn:focus-visible { box-shadow: none; }
+  .fhead { display: flex; flex-direction: column; gap: var(--dim-space-200, 8px); }
+  .fhead h2 { font-size: var(--type-size-xl, 20px); }
+  .fhead .sum { color: var(--text-content-secondary, #636B72); }
+  .uc-no a { color: inherit; text-decoration: none; }
+  .uc-no a:hover { text-decoration: underline; }
+  .flist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: var(--dim-space-300, 12px); }
+  .flist button { text-align: left; min-height: 44px; display: flex; align-items: center; gap: var(--dim-space-300, 12px); padding: var(--dim-space-300, 12px); border: var(--dim-stroke-100, 1px) solid var(--border-brandPrimary-tertiary, #99D6BA); border-radius: var(--dim-radius-400, 12px); background: var(--surface-card-100, #FFFFFF); font: inherit; color: inherit; cursor: pointer; }
+  .flist button:hover { background: var(--surface-brandPrimary-quaternary, #F4FBF8); }
+  .flist button .ms { color: var(--icon-brandPrimary-default, #007549); }
+  .flist button b { display: block; font-weight: var(--type-weight-medium, 500); color: var(--text-content-default, #363B3F); }
+  .flist button small { display: block; font-size: var(--type-size-xs, 12px); color: var(--text-content-tertiary, #858C92); }
+  .flist button.pending { border-style: dashed; border-color: var(--border-neutral-tertiary, #E2E4E6); }
+</style>
+<link rel="stylesheet" href="namon-components.css" />
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1>Scenario ทุก Flow</h1>
+    <p class="lede">ทุกกรณีของแต่ละ Flow พร้อมขั้นตอนการกดเข้าไปดูในระบบ (บทบาท · หน้า · HN ตัวอย่าง · ปุ่ม)</p>
+    <p class="src" id="src"></p>
+  </header>
+
+  <div class="tools">
+    <div class="tool" style="flex:1 1 320px">
+      <h3 id="h-flow">Flow</h3>
+      <div class="field"><span class="ms" aria-hidden="true">account_tree</span><label for="flow">เลือก Flow</label><select id="flow" class="nd-input" aria-labelledby="h-flow"></select></div>
+    </div>
+  </div>
+
+  <div id="view" class="page" style="padding:0"></div>
+</main>
+<script>window.FLOW_SC = window.FLOW_SC || [];</script>
+<script src="flow-scenarios/manifest.js"></script>
+<script>
+(function () {
+  var ST = {
+    done: { label: 'มีในระบบ', cls: 'c-green', icon: 'check_circle' },
+    target: { label: 'เป้าหมาย (ยังไม่สร้าง)', cls: 'c-orange', icon: 'flag' },
+    no: { label: 'ไม่ทำตามมติ', cls: 'c-grey', icon: 'block' }
+  };
+  var ORDER = window.FLOW_ORDER || [];
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var routeRe = /(\/[a-z][\w\-\/:]*(?:\?[\w=\-&]+)?)/g;
+  var withCode = function (s) { return esc(s).replace(routeRe, '<code>$1</code>'); };
+  var byKey = {}; window.FLOW_SC.forEach(function (f) { byKey[f.key] = f; });
+  var sel = document.getElementById('flow'), view = document.getElementById('view');
+
+  function chip(st) { var s = ST[st] || ST.done; return '<span class="chip ' + s.cls + '"><span class="ms" aria-hidden="true">' + s.icon + '</span>' + esc(s.label) + '</span>'; }
+  function kv(rows) { return rows && rows.length ? '<dl class="kv">' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + withCode(r[1]) + '</dd>'; }).join('') + '</dl>' : ''; }
+  function sid(f, i) { return (f.code || f.key.toUpperCase()) + '-' + String(i + 1).padStart(2, '0'); }
+  function card(f, x, i) {
+    var steps = x.steps && x.steps.length ? '<div class="gsec"><h3>ขั้นตอนการกด</h3><div class="utbl"><table><colgroup><col class="q"><col class="q"><col class="q"><col class="q"></colgroup><thead><tr><th scope="col">ขั้น</th><th scope="col">ใครทำ (บทบาท)</th><th scope="col">หน้า · ปุ่มที่กด</th><th scope="col">ผลลัพธ์ · ไปต่อที่ไหน</th></tr></thead><tbody>'
+      + x.steps.map(function (r) { return '<tr' + (/^ทางแยก/.test(r[0]) ? ' class="br"' : '') + '><td class="c-s">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + withCode(r[2]) + '</td><td>' + withCode(r[3]) + '</td></tr>'; }).join('')
+      + '</tbody></table></div></div>' : '';
+    var id = sid(f, i);
+    return '<article class="uc" id="' + id + '"><div class="uc-top"><span class="uc-no"><a href="#flow=' + f.key + '&s=' + id + '">' + id + '</a></span>' + chip(x.st) + '</div>'
+      + '<h3 class="uc-t">' + esc(x.t) + '</h3><p class="uc-s">' + esc(x.s) + '</p>' + steps
+      + (x.edge && x.edge.length ? '<div class="gsec"><h3>' + (x.st === 'no' ? 'มติ' : 'Edge case · ทางแยก') + '</h3>' + kv(x.edge) + '</div>' : '')
+      + (x.see && x.see.length ? '<div class="gsec"><h3>วิธีกดเข้าไปดู</h3>' + kv(x.see) + '</div>' : '') + '</article>';
+  }
+  function home() {
+    var done = ORDER.filter(function (o) { return o.href || byKey[o.key]; }).length;
+    var n = window.FLOW_SC.reduce(function (a, f) { return a + f.scenarios.length; }, 0);
+    view.innerHTML = '<section class="grp"><div class="stat"><span class="shown">เขียนแล้ว ' + done + ' จาก ' + ORDER.length + ' Flow · รวม ' + n + ' กรณี</span></div><div class="flist">'
+      + ORDER.map(function (o) { var f = byKey[o.key]; if (o.href) return '<button type="button" data-href="' + o.href + '"><span class="ms" aria-hidden="true">' + (o.icon || 'account_tree') + '</span><span><b>' + esc(o.name) + '</b><small>หน้าแยก · ' + esc(o.note || '') + '</small></span></button>'; return '<button type="button" data-f="' + o.key + '"' + (f ? '' : ' class="pending" disabled') + '><span class="ms" aria-hidden="true">' + (o.icon || 'account_tree') + '</span><span><b>' + esc(o.name) + '</b><small>' + (f ? f.scenarios.length + ' กรณี' : 'กำลังเขียน') + '</small></span></button>'; }).join('')
+      + '</div></section>';
+  }
+  function show(key, s) {
+    var f = byKey[key]; if (!f) { home(); return; }
+    var cnt = { done: 0, target: 0, no: 0 }; f.scenarios.forEach(function (x) { cnt[x.st] = (cnt[x.st] || 0) + 1; });
+    view.innerHTML = '<section class="grp"><div class="fhead"><h2>' + esc(f.name) + '</h2><p class="sum">' + withCode(f.sum || '') + '</p>' + kv(f.meta || []) + '</div>'
+      + '<div class="stat"><span class="shown">' + f.scenarios.length + ' กรณี</span>' + Object.keys(ST).map(function (k) { return cnt[k] ? '<span class="chip ' + ST[k].cls + '"><span class="ms" aria-hidden="true">' + ST[k].icon + '</span>' + ST[k].label + ' ' + cnt[k] + '</span>' : ''; }).join('') + '</div>'
+      + '<div class="cards">' + f.scenarios.map(function (x, i) { return card(f, x, i); }).join('') + '</div></section>';
+    if (s) { var el = document.getElementById(s); if (el) el.scrollIntoView({ block: 'start' }); }
+  }
+  function fromHash() {
+    var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (p) { var kv = p.split('='); if (kv[0]) h[kv[0]] = decodeURIComponent(kv[1] || ''); });
+    sel.value = byKey[h.flow] ? h.flow : ''; if (window.ndSelect) window.ndSelect.repaint(sel);
+    show(h.flow, h.s);
+  }
+  sel.innerHTML = '<option value="">ภาพรวมทุก Flow</option>' + ORDER.filter(function (o) { return byKey[o.key]; }).map(function (o) { return '<option value="' + o.key + '">' + esc(o.name) + ' · ' + byKey[o.key].scenarios.length + ' กรณี</option>'; }).join('');
+  document.getElementById('src').innerHTML = 'อัปเดต ' + esc(window.FLOW_UPDATED || '') + ' · เขียนจากโค้ด + กติกา + มติ · ยังไม่ได้คลิกทดสอบทุกขั้น · ข้อความที่ลงท้าย "(ป้ายยังไม่ยืนยัน)" = ไม่พบป้ายนี้ในโค้ด · ระบบเดโม <code>http://127.0.0.1:3000</code> · สลับบทบาท: เมนูบทบาทมุมขวาบน · เปิดแฟ้มด้วย HN: ช่องค้นหาของ worklist → พิมพ์ HN → Enter · <a href="queue-scenarios.html">Scenario ระบบคิว</a> · <a href="system-user-flow.html">Flow การทำงาน</a>';
+  sel.addEventListener('change', function () { location.hash = sel.value ? 'flow=' + sel.value : ''; });
+  view.addEventListener('click', function (e) { var b = e.target.closest('button[data-f],button[data-href]'); if (!b) return; if (b.dataset.href) location.href = b.dataset.href; else location.hash = 'flow=' + b.dataset.f; });
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+<script src="namon-select.js" defer></script>
+</body>
+</html>
