@@ -65,11 +65,11 @@
   .uc-no { font-size: var(--type-size-xs, 12px); font-weight: var(--type-weight-bold, 700); color: var(--text-brandPrimary-default, #007549); }
   .uc-t { font-size: var(--type-size-base, 16px); font-weight: var(--type-weight-bold, 700); line-height: 1.4; color: var(--text-brandPrimary-default, #007549); margin: 0; }
   .uc-s { font-size: var(--type-size-xs, 12px); color: var(--text-content-secondary, #636B72); }
-  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--dim-space-300, 12px); margin: 0; }
-  .shots figure { margin: 0; display: flex; flex-direction: column; gap: var(--dim-space-100, 4px); }
-  .shots a { display: block; border: var(--dim-stroke-100, 1px) solid var(--border-neutral-tertiary, #E2E4E6); border-radius: var(--dim-radius-200, 8px); overflow: hidden; }
-  .shots img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; object-fit: cover; object-position: top; }
-  .shots figcaption { font-size: var(--type-size-xs, 12px); color: var(--text-content-secondary, #5F666C); }
+  .tshots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--dim-space-300, 12px); margin: 0; }
+  .tshots figure { margin: 0; display: flex; flex-direction: column; gap: var(--dim-space-100, 4px); }
+  .tshots a { display: block; border: var(--dim-stroke-100, 1px) solid var(--border-neutral-tertiary, #E2E4E6); border-radius: var(--dim-radius-200, 8px); overflow: hidden; }
+  .tshots img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; object-fit: cover; object-position: top; }
+  .tshots figcaption { font-size: var(--type-size-xs, 12px); color: var(--text-content-secondary, #5F666C); }
   .tested { font-size: var(--type-size-xs, 12px); color: var(--text-content-secondary, #5F666C); }
   .gsec { display: flex; flex-direction: column; gap: var(--dim-space-200, 8px); padding-top: var(--dim-space-300, 12px); border-top: var(--dim-stroke-100, 1px) solid var(--border-neutral-quaternary, #F4F5F5); }
   .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--dim-space-300, 12px); row-gap: var(--dim-space-100, 4px); font-size: var(--type-size-xs, 12px); margin: 0; }
@@ -203,7 +203,7 @@
       + '<h3 class="uc-t">' + esc(x.t) + '</h3><p class="uc-s">' + esc(x.s) + '</p>' + steps
       + (x.edge && x.edge.length ? '<div class="gsec"><h3>' + (x.st === 'no' ? 'มติ' : 'Edge case · ทางแยก') + '</h3>' + kv(x.edge) + '</div>' : '')
       + (x.see && x.see.length ? '<div class="gsec"><h3>วิธีกดเข้าไปดู</h3>' + kv(x.see) + '</div>' : '')
-      + (x.shots && x.shots.length ? '<div class="gsec"><h3>ภาพจากการคลิกทดสอบ</h3>' + (x.tested ? '<p class="tested">' + esc(x.tested) + '</p>' : '') + '<div class="shots">' + x.shots.map(function (p) { return '<figure><a href="' + esc(p[1]) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(p[1]) + '" alt="' + esc(p[0]) + '"></a><figcaption>' + esc(p[0]) + '</figcaption></figure>'; }).join('') + '</div></div>'
+      + (x.shots && x.shots.length ? '<div class="gsec"><h3>ภาพจากการคลิกทดสอบ</h3>' + (x.tested ? '<p class="tested">' + esc(x.tested) + '</p>' : '') + '<div class="tshots">' + x.shots.map(function (p) { return '<figure><a href="' + esc(p[1]) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(p[1]) + '" alt="' + esc(p[0]) + '"></a><figcaption>' + esc(p[0]) + '</figcaption></figure>'; }).join('') + '</div></div>'
         : (x.tested ? '<div class="gsec"><h3>ผลคลิกทดสอบ</h3><p class="tested">' + esc(x.tested) + '</p></div>' : '')) + '</article>';
   }
   function home() {
