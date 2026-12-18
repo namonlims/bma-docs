@@ -445,7 +445,7 @@
   <p class="lede">เส้นทางผู้รับบริการที่ตู้บริการตนเอง 1080×1920 แนวตั้ง ตั้งแต่เสียบบัตรจนรับบัตรคิว/ใบเสร็จ แยกตามบริการที่เลือก กดกล่องเพื่อดูหน้าจอ (slug) และกลุ่มหน้าจอในโค้ด</p>
   <div class="meta">
     <span><b>อ้างอิง</b> src/pagesRegistry.tsx · src/flow.ts · design.md · .claude/rules · commit log</span>
-    <span><b>อัปเดต</b> <span id="upd">2 ธ.ค. 69</span> (commit ล่าสุด 1 ธ.ค. 69 · a13b3d6)</span>
+    <span><b>อัปเดต</b> <span id="upd">18 ธ.ค. 69</span> (commit ล่าสุด 16 ธ.ค. 69 · d099f6f)</span>
   </div>
 </header>
 <nav class="toc" aria-label="หัวข้อในหน้า">
@@ -488,7 +488,7 @@
 </section>
 
 <section class="sec" id="screens">
-  <div class="sec-head"><h2>3 · หน้าจอทั้งหมด</h2><p>43 หน้าจาก src/pagesRegistry.tsx แยกตามกลุ่ม (+ ตัวอย่างในหน้า /dev: คลินิกพิเศษ 07 · 13 · ใบคิว และยอดไม่ถึง 1,000 ที่ 09 · 10)</p></div>
+  <div class="sec-head"><h2>3 · หน้าจอทั้งหมด</h2><p>43 หน้าจาก src/pagesRegistry.tsx แยกตามกลุ่ม (+ ตัวอย่างในหน้า /dev: ผลคิว 13 ครบ 5 เคส นัดหมาย/Walk-in ไม่มีนัด·ผู้ป่วยใหม่·ต่างชาติ/คลินิกพิเศษ · 07 · ใบคิว และยอดไม่ถึง 1,000 ที่ 09 · 10)</p></div>
   <div class="tbl-box"><table><thead><tr><th>slug</th><th>ชื่อหน้า</th><th>ใช้ใน flow</th></tr></thead><tbody id="scr-body"></tbody></table></div>
 </section>
 
@@ -509,12 +509,13 @@
       </dl></div>
       <div class="grp"><span class="grp-h">Components</span><p style="margin:0">PrimaryButton · OutlineButton · OutlineSubduedButton · Card · Keypad/NumberKey · KioskShell · Header · IdNumberDisplay · PrintingScreen · LottieAsset</p></div>
       <div class="grp"><span class="grp-h">หน้า Design system (DesignSystemPage)</span><p style="margin:0"><code>?mode=dark</code> สลับเฉพาะเปลือกหน้า (พื้นหลัง · หัวข้อ · คำอธิบาย) เป็นมืด ตัวอย่างคอมโพเนนต์วางบนแผ่น "จอ Kiosk" สีสว่าง เพราะจอ Kiosk จริงเป็นโหมดสว่างอย่างเดียว · ค่าเริ่มต้น/<code>?mode=light</code> = สว่าง (20 พ.ย. 69 · PR #11)</p></div>
-      <div class="grp"><span class="grp-h">จอและหัวจอ (KioskShell · Header)</span><p style="margin:0">KioskShell วางผืนงานขนาด 1800×2880 ตาม Figma แล้วย่อทั้งผืนให้พอดีจอตู้ 1080×1920 (zoom = min(1, ความกว้างจอ/1800) ≈ ×0.6) สูงเต็มจอ ไม่มีกรอบตู้ · ความกว้างคงที่ในหน้าต่าง ๆ กลับเป็นค่าตาม Figma · ตรวจ 42 หน้าที่ 1080×1920 พอดีทุกหน้า ไม่มีส่วนล้น/การ์ดถูกตัด · design.md ระบุห้ามเปลี่ยนผืนเป็น 1080 (2 ธ.ค. 69 · PR #22) · Header สูงอย่างน้อย 180px โตตามข้อความ ชื่อหน่วยงานตัดบรรทัดแทนการทับวันที่ (24 พ.ย. 69 · PR #15 #16)</p></div>
-      <div class="grp"><span class="grp-h">โหมด embed ของหน้า Design system</span><p style="margin:0"><code>?embed=1&amp;component=&lt;slug&gt;</code> แสดงเฉพาะส่วนของคอมโพเนนต์ที่เลือก ซ่อน Header และคำอธิบายหน้า (slug: kiosk-primary-button · kiosk-outline-button · kiosk-outline-subdued-button · kiosk-card · kiosk-number-key · kiosk-keypad · kiosk-tokens) · design.md เผยแพร่เป็นแท็บ Kiosk บนเว็บ design system ผ่าน CI (24 พ.ย. 69 · PR #13 #17 #21)</p></div></div>
+      <div class="grp"><span class="grp-h">จอและหัวจอ (KioskShell · Header)</span><p style="margin:0">KioskShell วางผืนงานกว้าง 1800 (ตาม Figma 1800×2880 · จอตู้ 9:16 = 1800×3200) แล้วย่อทั้งผืนด้วย zoom · จอแนวตั้งสูง (กว้าง/สูง ≤ 0.6 = จอตู้จริง 1080×1920 และมือถือ) ไม่มีกรอบ เต็มความกว้าง (×0.6) · จออื่น (เดสก์ท็อป · iPad) แสดงจอตู้ 9:16 ในกรอบเครื่องขอบดำ + จุดกล้องหน้า บนพื้นไล่สีกรมท่าเข้ม เลื่อนดูหน้าที่ยาวกว่าจอภายในกรอบได้ (16 ธ.ค. 69 · PR #23 · design.md §8.3.1 ห้ามเปลี่ยนผืนเป็น 1080) · Header สูงอย่างน้อย 180px โตตามข้อความ ชื่อหน่วยงานตัดบรรทัดแทนการทับวันที่ (24 พ.ย. 69 · PR #15 #16)</p></div>
+      <div class="grp"><span class="grp-h">โหมด embed ของหน้า Design system</span><p style="margin:0"><code>?embed=1&amp;component=&lt;slug&gt;</code> แสดงเฉพาะส่วนของคอมโพเนนต์ที่เลือก ซ่อน Header และคำอธิบายหน้า (slug: kiosk-primary-button · kiosk-outline-button · kiosk-outline-subdued-button · kiosk-card · kiosk-number-key · kiosk-keypad · kiosk-tokens) · design.md เผยแพร่เป็นแท็บ Kiosk บนเว็บ design system ผ่าน CI (24 พ.ย. 69 · PR #13 #17 #21)</p></div>
+      <div class="grp"><span class="grp-h">ซิงก์ Code ⇄ Figma</span><p style="margin:0"><code>npm run ds:sync</code> ซิงก์ token สองทางกับ Figma (collection "Kiosk" · เงาเป็น effect style) และถ่ายคอมโพเนนต์จาก <code>/Kiosk/design-system</code> · ปลั๊กอิน <b>BMA Kiosk · Flow</b> (<code>npm run figma:flow:build</code>) เทียบหน้าจอใน Figma กับ <code>pagesRegistry</code> แบบอ่านอย่างเดียว และวาดหน้าจอจากโค้ดลง Section ใหม่ในหน้า "Flow – Generated" (16 ธ.ค. 69 · PR #12)</p></div></div>
     <div class="panel"><div class="card-h"><span class="ic material-symbols-outlined">hub</span><div><h3>เชื่อม 3 ระบบ</h3><p>.claude/rules/cross-product-journey.md</p></div></div>
       <div class="grp"><dl class="kv">
         <dt>ผู้ป่วยเดโม</dt><dd>นายสมชาย มีสุข · HN 67-00001 (ใช้ร่วม bma.health · bma.mobile)</dd>
-        <dt>เลขคิว</dt><dd>คิวคลินิก <code>C021</code> · คิวกลาง <code>21</code> · ผู้ป่วยใหม่ <code>K004</code> · คลินิกพิเศษ <code>C-101</code> (lib/queueTicket.ts) · ปิดสิทธิ <code>NHCO-…</code></dd>
+        <dt>เลขคิว</dt><dd>คิวนัดหมาย <code>A001</code> · คลินิกพิเศษ <code>C-101</code> · คิว Walk-in <code>021</code> (ผู้ป่วยเก่าไม่มีนัด · ผู้ป่วยใหม่ · ต่างชาติ · lib/queueTicket.ts) · ปิดสิทธิ <code>NHCO-…</code></dd>
         <dt>เส้นทางกลาง</dt><dd>bma.health <code>docs/journey/journey.json</code> (ขั้น K1 · K1b · K2 · K3 · W8 = หน้าจอ Kiosk)</dd>
       </dl></div></div>
   </div>
@@ -550,14 +551,14 @@ const ENTRY = [
   { id:'gFace', t:'ยืนยันตัวตนด้วยสแกนใบหน้า', type:'option', lane:'kiosk', row:4, same:1, gap:1, mock:'มติ 26 ต.ค. — ยังไม่มีในโค้ด ในฐานะวิธียืนยันตัวตน: กล้อง (06) ใช้หลังเลือกบริการ ตรวจแค่หน้าอยู่ในกรอบ ไม่ได้เทียบตัวตน' },
   { id:'gFp', t:'สแกนลายนิ้วมือ', type:'option', lane:'kiosk', row:5, same:1, gap:1, mock:'มติ 26 ต.ค. — ยังไม่มีในโค้ด: ไม่มีหน้าจอ/เครื่องอ่านลายนิ้วมือ' },
   { id:'dId', t:'ระบุตัวตนได้?', type:'dec', lane:'sys', to:[['p03','มีประวัติ'],['p03b','ไม่พบประวัติ'],['p02c','ต่างชาติ']] },
-  { id:'p03', t:'กำลังอ่าน / ตรวจสอบ', s:'03-loading-verifying-identity', type:'action', lane:'sys', to:[['p01']] },
-  { id:'p03b', t:'ผู้ป่วยใหม่ · กดรับบัตรคิว K004 ไปจุดคัดแยก', s:'03b-register-new-patient', type:'target', lane:'staff', row:2, same:1, note:'9 พ.ย. 69: ไม่มี HN จึงไม่เข้าเมนูบริการ · ปุ่ม "รับบัตรคิว" ไปหน้าผลคิว (step=new-patient) ได้คิว K ไปจุดคัดแยก แล้วจุดคัดแยกส่งต่อเวชระเบียนทำประวัติ · ใบคิวไม่พิมพ์ HN/สิทธิ · ยกเลิก = กลับหน้าแรก', mock:'เลขคิว K004 ตายตัวใน lib/queueTicket.ts' },
-  { id:'p02c', t:'ต่างชาติ ติดต่อเวชระเบียน', s:'02c-enter-id-passport', type:'target', lane:'staff', row:3, same:1 },
+  { id:'p03', t:'กำลังอ่าน / ตรวจสอบ', s:'03-loading-verifying-identity', type:'action', lane:'sys', note:'ผ่านไปหน้าถัดไปอัตโนมัติใน 4 วินาที (useAutoAdvance) หรือกด "ถัดไป" ข้ามได้ (16 ธ.ค. 69 · PR #10)', to:[['p01']] },
+  { id:'p03b', t:'ผู้ป่วยใหม่ · รับคิว Walk-in (021) ไป Triage', s:'03b-register-new-patient', type:'target', lane:'staff', row:2, same:1, note:'16 ธ.ค. 69 (PR #10): ไม่มี HN จึงไม่เข้าเมนูบริการ · ปุ่ม "รับบัตรคิว" ไปหน้าผลคิว (step=new-patient) ได้คิว Walk-in 021 ไปจุดคัดแยก (Triage) เพื่อส่งต่อเวชระเบียนทำทะเบียน · ใบคิวไม่พิมพ์ HN/VN/สิทธิ/วันนัด · ย้อนกลับ/เสร็จสิ้น = กลับหน้าแรก', mock:'เลขคิว Walk-in 021 ตายตัวใน lib/queueTicket.ts' },
+  { id:'p02c', t:'ต่างชาติ · รับคิว Walk-in (021) ไป Triage', s:'02c-enter-id-passport', type:'target', lane:'staff', row:3, same:1, note:'16 ธ.ค. 69 (PR #10): ตู้ยังตรวจพาสปอร์ตไม่ได้ แต่กด "รับบัตรคิว" ไปหน้าผลคิว (step=foreigner) ได้คิว Walk-in 021 ไปจุดคัดแยก (Triage) · ใบคิวไม่พิมพ์ HN/VN/สิทธิ/วันนัด · ย้อนกลับ/เสร็จสิ้น = กลับหน้าแรก', mock:'เลขคิว Walk-in 021 ตายตัวใน lib/queueTicket.ts' },
 ];
 const SEL = { id:'p01', t:'เลือกบริการ', s:'01-select-service', type:'action', lane:'kiosk' };
 const END = (s, t) => [{ id:'p'+s.slice(0,3), t, s, type:'action', lane:'kiosk', to:[['out']] }, { id:'out', t:'กลับหน้าเลือกบริการ / หน้าหลัก', type:'start', lane:'cust' }];
 const FLOWS = {
-  reception: { n:'รับบริการ / ออกคิว', ic:'confirmation_number', sum:'ยืนยันตัวตน → เพื่อใคร → ถ่ายภาพใบหน้า → ยืนยันข้อมูล → สิทธิ์ → มีนัดได้คิวคลินิก (C021) / ไม่มีนัดได้คิวกลาง (21) ไปจุดคัดแยก → พิมพ์บัตรคิว · ผู้ป่วยใหม่ได้คิว K ที่ 03b',
+  reception: { n:'รับบริการ / ออกคิว', ic:'confirmation_number', sum:'ยืนยันตัวตน → เพื่อใคร → ถ่ายภาพใบหน้า → ยืนยันข้อมูล → สิทธิ์ → มีนัดได้คิวนัดหมาย (A001) / ไม่มีนัดได้คิว Walk-in (021) ไปจุดคัดแยก (Triage) → พิมพ์บัตรคิว · ผู้ป่วยใหม่ (03b) และต่างชาติ (02c) กดรับคิว Walk-in (021) ที่ตู้ได้',
     flow:[...ENTRY, {...SEL,to:[['p04']]},
       { id:'p04', t:'รับบริการเพื่อใคร (ตนเอง / แทนผู้อื่น)', s:'04-select-patient-relation', type:'action', lane:'kiosk', to:[['p06']] },
       { id:'p06', t:'ถ่ายภาพใบหน้า (04b → 05 → 06 → 06b)', s:'06-face-recognition', type:'action', lane:'cust', to:[['dAp'],['eFace','ไม่สำเร็จ']] },
@@ -567,9 +568,9 @@ const FLOWS = {
       { id:'p07b', t:'ยืนยันข้อมูล ไม่มีนัดหมาย (ถัดไป)', s:'07b-confirm-patient-no-appointment', type:'action', lane:'kiosk', row:2, same:1, to:[['p08']] },
       { id:'p08', t:'รายละเอียดสิทธิ์ (ตนเอง / บุตร)', s:'08-entitlement-details-self', type:'action', lane:'kiosk', note:'ผู้มีสิทธิ สปสช. (บัตรทอง) สิทธิ์เดียว: แสดงเต็มความกว้าง พร้อมสถานะสิทธิ "ใช้สิทธิได้" และหน่วยบริการประจำ (rights=nhso · 15 พ.ย. 69)', mock:'สิทธิ์จำลอง · เคส สปสช. ตัดสินจากเลขเดโม 5555555555555 ยังไม่เรียก สปสช. จริง', to:[['dSelf']] },
       { id:'dSelf', t:'ชำระเงินเอง?', type:'dec', lane:'sys', to:[['p13','มีสิทธิ์'],['gPay','ชำระเอง']] },
-      { id:'gPay', t:'ชำระเงินก่อนออกคิว (09 → 14)', type:'option', lane:'kiosk', row:2, same:1, gap:1, mock:'มติ 26 ต.ค. — ยังไม่มีในโค้ด: มติให้ผู้ชำระเงินเองจ่ายก่อนระบบออกคิว แต่โค้ดตอนนี้ออกคิวทันทีหลังหน้าสิทธิ์ และชำระเงินเป็นเมนูแยก (ตรวจล่าสุด 9 พ.ย. 69: ยังไม่มี)', to:[['p13','ชำระแล้ว']] },
-      { id:'p13', t:'ผลคิว + VN (คิวคลินิก C021 / คิวกลาง 21)', s:'13-queue-result', type:'action', lane:'kiosk', note:'lib/queueTicket.ts: มีนัด → คิวคลินิกตัวอักษร+เลข ไปคลินิก (ตึก B ชั้น 2) · ไม่มีนัด → คิวกลางเลขล้วน ไปจุดคัดแยก (Flow คณะทำงาน 27 ต.ค. 69)', mock:'เลขคิวและจำนวนคิวรอเป็นค่าตายตัว', to:[['slip']] },
-      { id:'slip', t:'พิมพ์บัตรคิว (ตามประเภทคิว)', s:'queue-slip-print', type:'action', lane:'sys', note:'มีนัด = พิมพ์วันนัด (วันนี้) · ไม่มีนัด = ไม่พิมพ์วันนัด · ผู้ป่วยใหม่ = ไม่พิมพ์ HN/สิทธิ · ผู้มีสิทธิ สปสช. = การ์ดสิทธิพิมพ์ "หลักประกันสุขภาพแห่งชาติ (สปสช.)" แทนประกันสังคม', to:[['p15']] },
+      { id:'gPay', t:'ชำระเงินก่อนออกคิว (09 → 14)', type:'option', lane:'kiosk', row:2, same:1, gap:1, mock:'มติ 26 ต.ค. — ยังไม่มีในโค้ด: มติให้ผู้ชำระเงินเองจ่ายก่อนระบบออกคิว แต่โค้ดตอนนี้ออกคิวทันทีหลังหน้าสิทธิ์ และชำระเงินเป็นเมนูแยก (ตรวจล่าสุด 18 ธ.ค. 69: ยังไม่มี)', to:[['p13','ชำระแล้ว']] },
+      { id:'p13', t:'ผลคิว + VN (นัด A001 / Walk-in 021)', s:'13-queue-result', type:'action', lane:'kiosk', note:'lib/queueTicket.ts (16 ธ.ค. 69 · PR #10): คิว 2 ประเภท — คิวนัดหมาย A001 (คลินิกพิเศษ C-101) ไปคลินิก · คิว Walk-in เลข 3 หลัก 021 ไปจุดคัดแยก (Triage) ใช้รวมกันสำหรับผู้ป่วยเก่าไม่มีนัด (เปิด Visit) · ผู้ป่วยใหม่ · ต่างชาติ · ซ่อน HN/VN เมื่อไม่มีประวัติ', mock:'เลขคิวและจำนวนคิวรอเป็นค่าตายตัว', to:[['slip']] },
+      { id:'slip', t:'พิมพ์บัตรคิว (ตามประเภทคิว)', s:'queue-slip-print', type:'action', lane:'sys', note:'คิวนัดหมาย = พิมพ์วันนัด (วันนี้) · คิว Walk-in = ไม่พิมพ์วันนัด · ผู้ป่วยใหม่/ต่างชาติ (noRecord) = ไม่พิมพ์ข้อมูลผู้ป่วย HN/สิทธิ · ผู้มีสิทธิ สปสช. = การ์ดสิทธิพิมพ์ "หลักประกันสุขภาพแห่งชาติ (สปสช.)" แทนประกันสังคม', to:[['p15']] },
       ...END('15-thank-you','ขอบคุณ')] },
   appointment: { n:'ตรวจสอบนัดหมาย', ic:'event', sum:'ยืนยันตัวตน → ดูนัดหมาย → ตรวจสอบนัดหมายสำเร็จ · ไม่มีนัดวันนี้ขึ้น "คุณไม่มีนัดหมายวันนี้" แล้วกลับเมนู',
     flow:[...ENTRY, {...SEL,to:[['dAp']]},
@@ -625,7 +626,7 @@ const PF_ID = [
   { id:'a2', t:'อ่านบัตรประชาชน', type:'action', lane:'dev', mock:'ใช้เลขบัตรคงที่ MOCK_CARD_READER_NATIONAL_ID ยังไม่ต่อเครื่องอ่านจริง', to:[['a3']] },
   { id:'a3', t:'ค้นประวัติผู้ป่วย (HN)', type:'action', lane:'his', mock:'ยังไม่ต่อ HIS จริง ใช้ข้อมูลจำลอง', to:[['a4']] },
   { id:'a4', t:'พบประวัติ?', type:'dec', lane:'his', to:[['a5','พบ'],['a6','ไม่พบ / ต่างชาติ']] },
-  { id:'a6', t:'ผู้ป่วยใหม่: รับคิว K ไปจุดคัดแยก → เวชระเบียน · ต่างชาติ: เวชระเบียน', type:'target', lane:'staff', same:1, note:'9 พ.ย. 69: ตู้ออกคิว K004 ให้ผู้ป่วยใหม่ (03b → 13)' },
+  { id:'a6', t:'ผู้ป่วยใหม่ / ต่างชาติ: รับคิว Walk-in (021) ไปจุดคัดแยก (Triage) → เวชระเบียน', type:'target', lane:'staff', same:1, note:'16 ธ.ค. 69 (PR #10): ตู้ออกคิว Walk-in 021 ให้ทั้งผู้ป่วยใหม่ (03b → 13) และต่างชาติ (02c → 13) ไป Triage' },
 ];
 const PF_SEL = (to) => ({ id:'a5', t:'เลือกบริการ (01)', type:'action', lane:'cust', to:[[to]] });
 const PF_END = (t) => ({ id:'z', t, type:'start', lane:'cust' });
@@ -637,9 +638,9 @@ const PF = {
     { id:'b4', t:'ยืนยันข้อมูล + สิทธิ์ (07/08)', type:'action', lane:'kiosk', note:'คลินิกพิเศษ (TB/HIV) ซ่อนชื่อคลินิก แสดงตึก/ชั้นแทน', to:[['bS']] },
     { id:'bS', t:'ผู้ชำระเงินเอง?', type:'dec', lane:'his', to:[['b5','มีสิทธิ์'],['bP','ชำระเอง']] },
     { id:'bP', t:'ชำระเงินก่อนออกคิว', type:'option', lane:'ext', same:1, gap:1, mock:'มติ 26 ต.ค. — ยังไม่มีในโค้ด: ตอนนี้ออกคิวได้โดยไม่ต้องจ่ายก่อน', to:[['b5','ชำระแล้ว']] },
-    { id:'b5', t:'ออกคิว + เปิด VN (มีนัด = คิวคลินิก · ไม่มีนัด = คิวกลาง)', type:'action', lane:'his', q:1, note:'9 พ.ย. 69: ตู้แสดง/พิมพ์เลขคิว 2 แบบแล้ว — มีนัด C021 ไปคลินิก · ไม่มีนัด 21 ไปจุดคัดแยก (lib/queueTicket.ts)', mock:'เลขคิวตายตัว ยังไม่ขอเลขจาก HIS', to:[['b6']] },
+    { id:'b5', t:'ออกคิว + เปิด VN (นัดหมาย A001 / Walk-in 021)', type:'action', lane:'his', q:1, note:'16 ธ.ค. 69 (PR #10): คิว 2 ประเภท — มีนัด A001 (คลินิกพิเศษ C-101) ไปคลินิก · ไม่มีนัด 021 (Walk-in) ไปจุดคัดแยก Triage (lib/queueTicket.ts)', mock:'เลขคิวตายตัว ยังไม่ขอเลขจาก HIS', to:[['b6']] },
     { id:'b6', t:'พิมพ์บัตรคิว (13)', type:'action', lane:'dev', to:[['b7']] },
-    { id:'b7', t:'มีนัด → คลินิก · ไม่มีนัด → จุดคัดแยก', type:'target', lane:'staff', to:[['z']] },
+    { id:'b7', t:'มีนัด → คลินิก · Walk-in → จุดคัดแยก (Triage)', type:'target', lane:'staff', to:[['z']] },
     PF_END('รับบัตรคิว ไปรอเรียก')],
   appointment: [...PF_ID, PF_SEL('c1'),
     { id:'c1', t:'ดึงนัดหมาย', type:'action', lane:'his', mock:'ข้อมูลนัดจำลอง', to:[['c2']] },
@@ -732,16 +733,17 @@ window.addEventListener('hashchange', () => { readHash(); render(); });
 
 const RULES = [
   ['หน้าแรก','เดินมาที่ตู้','หน้าแรกคือเสียบบัตร (02) ไม่ถามสัญชาติก่อน · กดเลข 13 หลักได้'],
-  ['ระบุตัวตน','ไม่มีประวัติที่สถานพยาบาลนี้','ไปหน้า 03b · กด "รับบัตรคิว" ได้คิว K004 ไปจุดคัดแยก แล้วส่งต่อเวชระเบียน (TOR 1.16.1.4 · 9 พ.ย. 69)'],
+  ['ระบุตัวตน','ไม่มีประวัติที่สถานพยาบาลนี้','ไปหน้า 03b · กด "รับบัตรคิว" ได้คิว Walk-in 021 ไปจุดคัดแยก (Triage) เพื่อส่งต่อเวชระเบียนทำทะเบียน · ย้อนกลับ = กลับหน้าแรก (TOR 1.16.1.4 · PR #10 · 16 ธ.ค. 69)'],
   ['ระบุตัวตน','เลข 1111111111111','เลขเดียวที่จำลองว่า "ไม่พบ"'],
-  ['เลขเดโม','2222222222222 · 3333333333333 · 4444444444444 · 5555555555555','ไม่มีนัดวันนี้ · ยอดน้อยกว่า 1,000 · นัดคลินิกพิเศษ · สิทธิ สปสช. (บัตรทอง) สิทธิ์เดียว (lib/mockPatients.ts · คู่มือ docs/kiosk-demo-id-guide.pdf)'],
-  ['ออกคิว','มีนัดวันนี้','คิวคลินิก ตัวอักษร+เลข (C021) ไปคลินิก ระบุตึก/ชั้น (Flow คณะทำงาน 27 ต.ค. 69)'],
-  ['ออกคิว','ไม่มีนัดวันนี้','คิวกลาง เลขล้วน (21) ไปจุดคัดแยก · ใบคิวไม่พิมพ์วันนัด'],
+  ['เลขเดโม','2222222222222 · 3333333333333 · 4444444444444 · 5555555555555','ไม่มีนัดวันนี้ (Walk-in 021) · ยอดน้อยกว่า 1,000 · นัดคลินิกพิเศษ (C-101) · สิทธิ สปสช. (บัตรทอง) สิทธิ์เดียว (lib/mockPatients.ts · คู่มือ docs/kiosk-demo-id-guide.pdf)'],
+  ['ออกคิว','มีนัดวันนี้','คิวนัดหมาย ตัวอักษร+เลข (A001 · คลินิกพิเศษ C-101) ไปคลินิก ระบุตึก/ชั้น (User Flow 17 พ.ย. 69 · PR #10)'],
+  ['ออกคิว','ไม่มีนัดวันนี้ / ผู้ป่วยใหม่ / ต่างชาติ','คิว Walk-in เลข 3 หลัก (021 · 001…n) ไปจุดคัดแยก (Triage) · ไม่พิมพ์วันนัด · ผู้ป่วยใหม่และต่างชาติไม่พิมพ์ HN/VN/สิทธิ'],
   ['ยืนยันข้อมูล / ผลคิว / ใบคิว','นัดคลินิกอ่อนไหว (TB/HIV)','แสดง "นัดคลินิกพิเศษ" + ตึก A ชั้น 2 ไม่แสดงชื่อคลินิก/แพทย์ (ประชุม 9 พ.ย. 69 ข้อ 1)'],
   ['ตรวจสอบนัดหมาย','ไม่มีนัดวันนี้','ไปหน้า 07b "คุณไม่มีนัดหมายวันนี้" · ตกลง/ยกเลิก กลับเมนู'],
   ['ชำระเงิน','ยอดสุทธิต่ำกว่า 1,000 บาท','ปุ่มบัตรเครดิตกดไม่ได้ เหลือสแกน QR (lib/useMockBill.ts)'],
-  ['ระบุตัวตน','ไม่มีบัตรไทย (ต่างชาติ)','ลิงก์ "ต่างชาติ" → 02c ส่งต่อเวชระเบียน (Kiosk ตรวจ passport ไม่ได้)'],
+  ['ระบุตัวตน','ไม่มีบัตรไทย (ต่างชาติ)','ลิงก์ "ต่างชาติ" → 02c กด "รับบัตรคิว" ได้คิว Walk-in 021 ไปจุดคัดแยก (Triage) · ย้อนกลับ = กลับหน้าแรก (PR #10 · 16 ธ.ค. 69)'],
   ['ระบุตัวตน','ใช้ ThaID','สแกน QR (02d) → สำเร็จ (02e)'],
+  ['กำลังอ่าน/ตรวจสอบ (03)','รอผลอ่านบัตร/ตรวจประวัติ','ผ่านไปหน้าถัดไปอัตโนมัติใน 4 วินาที (useAutoAdvance) หรือกด "ถัดไป" ข้ามได้ (PR #10)'],
   ['พิมพ์ซ้ำ','flow=reprint','อ่านบัตรแล้วไปหน้าผลคิว 13 ทันที'],
   ['ทุกหน้า','ไม่มีการสัมผัส ~60 วินาที','กลับหน้าหลัก (TOR use case #7)'],
   ['จบบริการ','กด ตกลง / เสร็จสิ้น','กลับหน้าเลือกบริการ ไม่ต้องเสียบบัตรใหม่ (ล้าง flow/step/method)'],
@@ -750,17 +752,20 @@ const RULES = [
 ];
 document.getElementById('rule-body').innerHTML = RULES.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
 const PAGES = [
-['02-insert-id-card','เสียบบัตร / ระบุเลข 13 หลัก (Home)','Entry'],['02b-insert-id-card-detected','ตรวจพบบัตร','Entry'],['02c-enter-id-passport','ต่างชาติ ติดต่อเวชระเบียน','Entry'],['02d-thaid-qr','สแกน QR ยืนยันด้วย ThaID','Entry'],['02e-thaid-success','ยืนยันตัวตนสำเร็จ (ThaID)','Entry'],['03-loading-verifying-identity','กำลังอ่าน/ตรวจสอบ','Entry'],['01-select-service','เลือกบริการ','Entry'],
-['03b-register-new-patient','ผู้ป่วยใหม่ · รับบัตรคิวไปจุดคัดแยก','Identity'],['04-select-patient-relation','รับบริการเพื่อใคร','Identity'],['04b-prepare-face-scan','เตรียมถ่ายภาพ','Identity'],['05-loading-face-scan','กำลังสแกนใบหน้า','Identity'],['06-face-recognition','ถ่ายภาพใบหน้า','Identity'],['06b-face-photo-preview','ตรวจสอบภาพถ่าย','Identity'],
+['02-insert-id-card','เสียบบัตร / ระบุเลข 13 หลัก (Home)','Entry'],['02b-insert-id-card-detected','ตรวจพบบัตร','Entry'],['02c-enter-id-passport','ต่างชาติ · รับคิว Walk-in (021)','Entry'],['02d-thaid-qr','สแกน QR ยืนยันด้วย ThaID','Entry'],['02e-thaid-success','ยืนยันตัวตนสำเร็จ (ThaID)','Entry'],['03-loading-verifying-identity','กำลังอ่าน/ตรวจสอบ','Entry'],['01-select-service','เลือกบริการ','Entry'],
+['03b-register-new-patient','ผู้ป่วยใหม่ · รับคิว Walk-in (021)','Identity'],['04-select-patient-relation','รับบริการเพื่อใคร','Identity'],['04b-prepare-face-scan','เตรียมถ่ายภาพ','Identity'],['05-loading-face-scan','กำลังสแกนใบหน้า','Identity'],['06-face-recognition','ถ่ายภาพใบหน้า','Identity'],['06b-face-photo-preview','ตรวจสอบภาพถ่าย','Identity'],
 ['07-confirm-patient-has-appointment','ยืนยันข้อมูล มีนัดหมาย','Patient Info'],['07b-confirm-patient-no-appointment','ยืนยันข้อมูล ไม่มีนัดหมาย','Patient Info'],
 ['08-entitlement-details-self','รายละเอียดสิทธิ์ ตนเอง (มีตัวอย่าง ?rights=nhso สปสช. สิทธิ์เดียว)','Entitlement'],['08b-entitlement-details-dependent','รายละเอียดสิทธิ์ บุตร','Entitlement'],['16-close-rights-confirm','ยืนยันปิดสิทธิ','Entitlement'],['16b-close-rights-success','ปิดสิทธิสำเร็จ','Entitlement'],
 ['09-payment-bill-summary','สรุปยอดชำระ','Payment'],['loading-printing-receipt','กำลังพิมพ์ใบเสร็จ','Payment'],['09b-receipt-detail','รายละเอียดใบเสร็จ','Payment'],['10-select-payment-method','เลือกวิธีชำระเงิน','Payment'],['11-payment-qr-promptpay','ชำระด้วย QR PromptPay','Payment'],['11b-payment-credit-card','ชำระด้วยบัตรเครดิต','Payment'],['11c-loading-verifying-payment','กำลังตรวจสอบการชำระเงิน','Payment'],['12-insert-id-card-after-payment','เสียบบัตรหลังชำระเงิน','Payment'],
-['13-queue-result','ผลลัพธ์คิว','Queue'],['loading-printing-queue-slip','กำลังพิมพ์บัตรคิว','Queue'],['queue-slip-print','ใบคิว','Queue'],
+['13-queue-result','ผลลัพธ์คิว (นัด A001 / Walk-in 021 / คลินิกพิเศษ C-101)','Queue'],['loading-printing-queue-slip','กำลังพิมพ์บัตรคิว','Queue'],['queue-slip-print','ใบคิว','Queue'],
 ['14-payment-success','ชำระเงินสำเร็จ','Completion'],['15-thank-you','ขอบคุณ','Completion'],['15b-thank-you-no-medicine','ขอบคุณ ไม่มียา','Completion'],['15c-thank-you-with-medicine','ขอบคุณ มียา','Completion'],['15d-thank-you-appointment','ตรวจสอบนัดหมายสำเร็จ','Completion'],['15e-thank-you-entitlement','ตรวจสอบสิทธิสำเร็จ','Completion'],['15f-thank-you-reprint','พิมพ์บัตรคิวสำเร็จ','Completion'],['15g-thank-you-cancel','ยกเลิก — รับบัตรคืน','Completion'],
 ['error-payment-failed','ชำระเงินไม่สำเร็จ','Error'],['error-id-card-not-found','ไม่พบบัตรประชาชน','Error'],['error-face-scan-failed','สแกนใบหน้าไม่สำเร็จ','Error'],['error-identity-verification-failed','ยืนยันตัวตนไม่สำเร็จ','Error']];
 let g0=''; document.getElementById('scr-body').innerHTML = PAGES.map(([s,t,g])=>{ const used = Object.entries(FLOWS).filter(([k,f])=>f.flow.some(n=>n.s===s)).map(([k,f])=>`<span class="badge b-green">${esc(f.n)}</span>`).join(' ') || '<span class="badge b-grey">ยังไม่วางใน flow</span>';
   const h = g!==g0 ? `<tr class="gh"><td colspan="3">${g}</td></tr>` : ''; g0=g; return h+`<tr><td><code>/${s}</code></td><td>${esc(t)}</td><td>${used}</td></tr>`; }).join('');
 const LOG = [
+['16 ธ.ค. 69','KioskShell: จอเดสก์ท็อป/iPad แสดงจอตู้ 9:16 ในกรอบเครื่องขอบดำ + จุดกล้องหน้า บนพื้นไล่สีกรมท่าเข้ม (เลื่อนในจอได้) · จอตู้ 1080×1920 และมือถือไม่มีกรอบเต็มจอเหมือนเดิม (PR #23)'],
+['16 ธ.ค. 69','Design system ⇄ Figma: เพิ่ม npm run ds:sync (ซิงก์ token สองทาง + ถ่ายคอมโพเนนต์) และปลั๊กอิน Figma "BMA Kiosk · Flow" ตรวจอัปเดตและวาดหน้าจอจากโค้ดลง Section ใหม่ (PR #12)'],
+['16 ธ.ค. 69','คิว 2 ประเภท (นัดหมาย A001 / Walk-in 021): ทุกคนกดรับคิวที่ตู้ได้ — ผู้ป่วยเก่าไม่มีนัด ผู้ป่วยใหม่ (03b) และต่างชาติ (02c) รับคิว Walk-in 021 ไปจุดคัดแยก (Triage) · หน้า 03 ผ่านอัตโนมัติใน 4 วินาที · แก้ข้อความหน้าผลคิว 13 และตัดบรรทัดหัวข้อ EN หน้าเลือกบริการ 01 (PR #10)'],
 ['1 ธ.ค. 69','KioskShell: กลับไปใช้ผืน 1800×2880 ตาม Figma แล้วย่อทั้งผืนให้พอดีจอ 1080×1920 (×0.6) แก้หน้าล้น/การ์ดถูกตัด · ความกว้างคงที่ 31 ไฟล์กลับเป็นค่าเดิม · ตรวจ 42 หน้าพอดีจอ (PR #22)'],
 ['24 พ.ย. 69','KioskShell: เอากรอบตู้ออก จอ 1080×1920 ไม่ล้น · ความกว้างคงที่เป็นเต็มจอ · คีย์บอร์ดหนังสือเดินทางปุ่ม 80px (PR #19 #20)'],
 ['24 พ.ย. 69','Header: ชื่อหน่วยงานตัดบรรทัดไม่ทับวันที่ · สูงอย่างน้อย 180px (PR #15 #16)'],
